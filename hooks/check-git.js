@@ -1,4 +1,4 @@
-// PreToolUse hook (Bash, PowerShell, mcp__github__create_branch|merge_pull_request): no rebase, git clean, or stash; team branch names; merge method by base; no editor noise or middle dot in commits. argv[2]: team repo name.
+// PreToolUse hook (Bash, PowerShell, mcp__github__create_branch|merge_pull_request): no rebase, git clean, or stash; team branch names; no commit or upstream push on develop/main; merge method by base; no editor noise or middle dot in commits. argv[2]: team repo name.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -75,6 +75,10 @@ process.stdin.on('end', () => {
     const created = rest.match(sub === 'switch' ? /\s-[cC]\s+(\S+)/ : sub === 'checkout' ? /\s-[bB]\s+(\S+)/ : sub === 'branch' ? /^\s+([^-\s]\S*)/ : null);
     if (created && run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM) && !BRANCH_OK.test(unquote(created[1]))) {
       deny(`팀 저장소 브랜치 이름은 feature/<이슈번호>-<영어-소문자>, release/*, hotfix/*, sync/main-to-develop(RELEASE.md 충돌 해결)다: ${created[1]}`);
+    }
+    if ((sub === 'commit' || (sub === 'push' && !/\sorigin\b/.test(rest))) && run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM)
+      && /^(develop|main)$/.test(run('git', ['branch', '--show-current'], dir))) {
+      deny(`팀 저장소 기본 브랜치(${run('git', ['branch', '--show-current'], dir)})에서 커밋하거나 upstream으로 push하지 않는다. 다른 스레드가 같은 폴더를 체크아웃했을 수 있다: git branch --show-current로 작업 브랜치로 돌아간 뒤 한다(포크 동기화는 git push origin develop).`);
     }
     if (sub === 'commit' && rest.includes('·')) deny('가운뎃점(·)은 쓰지 않는다. 쉼표나 와/과로 쓴다.');
     if (sub === 'commit' && /\bgit\b[^\n;|&]*\s(add|stage)\b/.test(command.slice(0, command.indexOf(rest)))) {
