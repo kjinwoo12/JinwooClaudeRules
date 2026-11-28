@@ -1,4 +1,5 @@
 // PostToolUse hook (mcp__github__create_pull_request|merge_pull_request|pull_request_read, Bash, PowerShell for gh pr create/merge): remind the next steps; remember a PR's base and head for check-git.js.
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -8,10 +9,26 @@ const NEXT = {
   merge: 'PR이 머지됐다: branch-cleanup(PC 메인 폴더를 기본 브랜치로 갱신)과 pr-issue-sync를 한다.',
 };
 
+function upstreamRepo(cwd) {
+  try {
+    const url = execFileSync('git', ['-C', cwd, 'remote', 'get-url', 'upstream'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return url.match(/github\.com[:/]([^/]+\/[^/\s]+?)(\.git)?\s*$/)?.[1];
+  } catch { return undefined; }
+}
+
+// merge-done-stop.js checks each recorded merge before the session stops.
+function recordMerge(session, cwd, args, responseNumber) {
+  const command = args.command ?? '';
+  const repo = args.owner && args.repo ? `${args.owner}/${args.repo}`
+    : command.match(/(?:--repo|-R)[=\s]+(\S+)/)?.[1] ?? upstreamRepo(cwd);
+  const number = args.pullNumber ?? command.match(/gh\s+pr\s+merge\s+(?:\S*\/pull\/)?(\d+)\b/)?.[1] ?? responseNumber;
+  if (session && repo && number) fs.appendFileSync(path.join(os.tmpdir(), `merged-prs-${session}`), `${repo} ${number}\n`);
+}
+
 let input = '';
 process.stdin.on('data', chunk => { input += chunk; });
 process.stdin.on('end', () => {
-  const { tool_name: tool, tool_input: args, tool_response: response } = JSON.parse(input);
+  const { tool_name: tool, tool_input: args, tool_response: response, session_id: session, cwd } = JSON.parse(input);
   const marker = number => path.join(os.tmpdir(), `pr-base-${args.repo.toLowerCase()}-${number}`);
   if (tool.endsWith('pull_request_read')) {
     const text = JSON.stringify(response ?? '').replace(/\\"/g, '"');
@@ -27,5 +44,6 @@ process.stdin.on('end', () => {
   if (kind === 'create' && args.repo && args.base && number) {
     fs.writeFileSync(marker(number), `${args.base} ${args.head ?? ''}`);
   }
+  if (kind === 'merge') recordMerge(session, cwd, args, number);
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: NEXT[kind] } }));
 });
