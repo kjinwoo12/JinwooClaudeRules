@@ -1,0 +1,44 @@
+// node --test hooks/tests: check-git.js denies commit and push on develop/main and when another job switched this session's branch.
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const HOOK = path.join(__dirname, '..', 'check-git.js');
+const TEAM = 'projectgilrpgclient';
+
+function repo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-git-test-'));
+  const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+  git('init', '-q', '-b', 'develop');
+  git('remote', 'add', 'upstream', 'https://github.com/ProjectGil-RPG/ProjectGilRpgClient.git');
+  git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'init');
+  return { dir, git };
+}
+
+function denied(dir, session, command) {
+  const input = JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: dir, session_id: session });
+  return execFileSync('node', [HOOK, TEAM], { input, encoding: 'utf8' }).includes('"deny"');
+}
+
+test('commit and implicit push on develop are denied, push to origin is allowed', () => {
+  const { dir } = repo();
+  assert.ok(denied(dir, 'a', 'git commit -m x'));
+  assert.ok(denied(dir, 'a', 'git push'));
+  assert.ok(!denied(dir, 'a', 'git push origin develop'));
+});
+
+test('another job switching this session\'s folder blocks commit, push, and switch', () => {
+  const { dir, git } = repo();
+  const session = `s-${Date.now()}`;
+  assert.ok(!denied(dir, session, 'git checkout -b feature/1-mine'));
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git commit -m x'));
+  git('checkout', '-q', '-b', 'feature/2-other');
+  assert.ok(denied(dir, session, 'git commit -m x'));
+  assert.ok(denied(dir, session, 'git push origin feature/1-mine'));
+  assert.ok(denied(dir, session, 'git checkout feature/1-mine'));
+  assert.ok(!denied(dir, 'other-session', 'git commit -m x'));
+});

@@ -36,7 +36,8 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | rebase, `git clean`, `git stash`를 쓰지 않는다 | `hooks/check-git.js` | 클라우드, PC |
 | 팀 저장소 브랜치 이름은 `feature/<번호>-<kebab>`, release, hotfix, 배포 동기화 충돌용 `sync/main-to-develop`만 쓴다 | `hooks/check-git.js` | 클라우드, PC |
 | develop PR과 main → develop 동기화는 merge commit, main PR은 squash로 머지한다 | `hooks/check-git.js` | 클라우드, PC |
-| 팀 저장소 develop, main이 체크아웃된 채 커밋하거나 upstream으로 push하지 않는다(같은 폴더를 다른 스레드가 바꿔 체크아웃한 경우) | `hooks/check-git.js` | 클라우드, PC |
+| 팀 저장소 develop, main이 체크아웃된 채 커밋하거나 upstream으로 push하지 않는다(같은 폴더를 다른 스레드가 바꿔 체크아웃한 경우) | `hooks/check-git.js` (테스트 `node --test hooks/tests/check-git.test.js`) | 클라우드, PC |
+| 이 세션이 체크아웃한 브랜치를 다른 작업이 바꿔 놓은 폴더에서는 커밋, push, 브랜치 전환을 하지 않고 빈 풀 워크트리로 옮긴다 | `hooks/check-git.js` (테스트 `node --test hooks/tests/check-git.test.js`) | 클라우드, PC |
 | 에디터 노이즈와 오디오 끄기(`m_DisableAudio: 1`)를 커밋하지 않는다 | `hooks/check-git.js` | PC |
 | 팀이 보는 GitHub 글에 claude.ai 링크, 물결 취소선을 넣지 않는다 | `hooks/check-github-text.js` | 클라우드, PC |
 | AI 리뷰 지적을 고치지 않고 PR을 열지 않는다(사용자 결정, 오탐만 예외) | `hooks/check-github-text.js` | 클라우드, PC |
