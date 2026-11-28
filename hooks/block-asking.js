@@ -8,8 +8,7 @@ const PROGRESS = /(시작하겠습니다|시작합니다|진행하겠습니다|�
 const COMMIT_HASH = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/;
 const BARE_ISSUE = /(^|[^\w&/])#\d+\b/;
 const LIST_ITEM = /^\s*([-*]|\d+\.)\s/;
-const ACTIONS_EXPLAIN = /(무료 시간|spending limit|payments have failed|다음 달 1일|Actions가 멈|2,000분)/;
-const EVIDENCE =/(https?:\/\/|#cmsg_|\/mnt\/project-files|`[^`]+`|「[^」]+」)/;
+const EVIDENCE = /(https?:\/\/|#cmsg_|\/mnt\/project-files|`[^`]+`|「[^」]+」)/;
 
 function deny(reason) {
   console.log(JSON.stringify({
@@ -38,7 +37,6 @@ process.stdin.on('end', () => {
   if (tool.endsWith('post_message') && PROGRESS.test(text)) {
     deny('진행 상황은 메시지로 올리지 않는다(답장마다 코디네이터가 깨어 토큰이 든다): 체크리스트에 적고, PR 링크와 정리까지 끝난 결과를 한 메시지로 보낸다. 메시지는 질문, 결과, 막힘일 때만 보낸다.');
   }
-  if (ACTIONS_EXPLAIN.test(raw)) deny('Actions 시간이 다 떨어진 것은 설명하지 않고 한 줄 `GitHub Actions : 사용량 만료`로만 쓴다.');
   if (text.includes('·')) deny('가운뎃점(·)은 쓰지 않는다. 쉼표나 와/과로 쓴다.');
   const noLinks = text.replace(/\[[^\]]*\]\([^)]*\)|https?:\/\/\S+/g, '');
   if (COMMIT_HASH.test(noLinks)) deny('커밋 해시는 보고하지 않는다.');
