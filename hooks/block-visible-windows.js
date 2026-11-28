@@ -5,7 +5,7 @@ const CHECKS = [
   { launches: /chrome(\.exe)?\b/i, allowed: /--headless/i, what: 'Chrome 창을' },
   { launches: /start-process/i, allowed: /-WindowStyle\s+Hidden/i, what: 'Start-Process를 -WindowStyle Hidden 없이' },
 ];
-const LAUNCH = /start-process|(^|[;|&(]\s*)(start\s|&\s|"[^"]*\.exe"|[^\s"]*\.exe\b)/im;
+const LAUNCH = /start-process|(^|[;|&(]\s*)(start\s|(?<!&)&\s|"[^"]*\.exe"|[^\s"]*\.exe\b)/im;
 
 let input = '';
 process.stdin.on('data', chunk => { input += chunk; });
