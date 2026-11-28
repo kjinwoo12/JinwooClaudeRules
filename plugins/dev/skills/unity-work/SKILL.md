@@ -30,7 +30,7 @@ description: "Unity code, scenes, prefabs, SO, tests, design work (Unity MCP, ba
 - No comments; repo lint blocks all but its allowed exceptions. When code seems to need an explanation, rename, extract, or add a test instead. Never use the `외부(...)` form for our own code's behavior.
 
 ## Planning and design
-- Design: settle scope, numbers, and boundaries from the issue, the spec, the code, and common sense first; ask only what none of them answer. Do not start with a document.
+- Design runs through feature-flow steps 1 to 4: settle scope, numbers, and boundaries from the issue, the spec, the code, and common sense first; ask only what none of them answer.
 - Other games as references: check the Korean edition; name the edition when they differ.
 - Do not decide game rules or design numbers. Do not propose game rules or safety guards inside a framework.
 - Missing design number or detail: do not ask. Put a temporary value in an SO, list each one under the PR body's open-design-values section (project info), and keep going.

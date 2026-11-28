@@ -19,7 +19,7 @@ description: "Commits, pushes, and PRs on a team repo"
 - Commit messages, PR titles and bodies: Korean, ~다 체. Plain words that say what happens.
 
 ## Flow
-Requirements interview (brainstorming; skip when the ask is already clear) → branch (github-newbranch) → develop, commit, push → PR → pr-review and required tests pass → self-merge (project merge policy) → branch-cleanup (PC main folder updated to the default branch).
+Requirements (product change: feature-flow steps 1 to 4; other work: brainstorming, skipped when the ask is already clear) → branch (github-newbranch) → develop, commit, push → PR → pr-review and required tests pass → self-merge (project merge policy) → branch-cleanup (PC main folder updated to the default branch).
 
 ## PR
 - Every PR, feature work included: open it without asking and run the flow through merge. The user reviews the result after merge; their fixes come as a new round.
