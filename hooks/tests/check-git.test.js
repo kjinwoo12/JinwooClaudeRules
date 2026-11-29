@@ -42,3 +42,24 @@ test('another job switching this session\'s folder blocks commit, push, and swit
   assert.ok(denied(dir, session, 'git checkout feature/1-mine'));
   assert.ok(!denied(dir, 'other-session', 'git commit -m x'));
 });
+
+test('this session\'s own flagged switch, detach, and rename keep its record', () => {
+  const { dir, git } = repo();
+  const session = `s-${Date.now()}-own`;
+  assert.ok(!denied(dir, session, 'git checkout -b feature/1-mine'));
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git checkout -q develop'));
+  git('checkout', '-q', 'develop');
+  assert.ok(!denied(dir, session, 'git switch --quiet feature/1-mine'));
+  git('switch', '-q', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git checkout --detach'));
+  git('checkout', '-q', '--detach');
+  assert.ok(!denied(dir, session, 'git switch -q feature/1-mine'));
+  git('switch', '-q', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git branch -m feature/3-renamed'));
+  git('branch', '-m', 'feature/3-renamed');
+  assert.ok(!denied(dir, session, 'git commit -m x'));
+  assert.ok(!denied(dir, session, 'git branch -M feature/3-renamed feature/4-again 2>/dev/null'));
+  git('branch', '-M', 'feature/3-renamed', 'feature/4-again');
+  assert.ok(!denied(dir, session, 'git push origin feature/4-again'));
+});

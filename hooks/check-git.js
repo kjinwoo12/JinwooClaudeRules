@@ -82,14 +82,21 @@ process.stdin.on('end', () => {
     const team = run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM);
     const current = team ? run('git', ['branch', '--show-current'], dir) : '';
     const switching = (sub === 'checkout' || sub === 'switch') && !/\s--(\s|$)/.test(rest);
-    const target = created ? unquote(created[1]) : rest.match(/^\s+([^-\s]\S*)/)?.[1];
+    const words = rest.replace(/\s\d*[<>].*$/, '').trim().split(/\s+/).filter(Boolean).map(unquote);
+    const operands = words.filter(word => !word.startsWith('-'));
+    const target = created ? unquote(created[1]) : operands[0];
     const key = `${session}|${path.resolve(dir ?? '.').toLowerCase()}`;
     const branches = readBranches();
+    const record = branch => fs.writeFileSync(SESSION_BRANCHES, JSON.stringify({ ...branches, [key]: branch }));
     if (team && session && branches[key] && branches[key] !== current && (sub === 'commit' || sub === 'push' || switching)) {
       deny(`이 폴더에는 이 세션이 쓰던 ${branches[key]}이 아니라 ${current}가 체크아웃돼 있다. 다른 작업이 같은 폴더를 쓰고 있으니 이 폴더는 건드리지 말고 빈 풀 worktree(pc-worktree)에서 이어 한다.`);
     }
-    if (team && session && switching && target && (created || run('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${target}`], dir))) {
-      fs.writeFileSync(SESSION_BRANCHES, JSON.stringify({ ...branches, [key]: target }));
+    // A detached HEAD records '' so the next switch passes; `branch -m [old] new` follows this session's own rename.
+    if (team && session && switching && words.some(word => word === '--detach' || (sub === 'switch' && word === '-d'))) record('');
+    else if (team && session && switching && target && (created || run('git', ['rev-parse', '--verify', '--quiet', `refs/heads/${target}`], dir))) record(target);
+    if (team && session && sub === 'branch' && words.some(word => /^(-m|-M|--move)$/.test(word))) {
+      const [old, renamed] = operands.length > 1 ? operands : [current, operands[0]];
+      if (renamed && old === branches[key]) record(renamed);
     }
     if ((sub === 'commit' || (sub === 'push' && !/\sorigin\b/.test(rest))) && team && /^(develop|main)$/.test(current)) {
       deny(`팀 저장소 기본 브랜치(${current})에서 커밋하거나 upstream으로 push하지 않는다. 다른 스레드가 같은 폴더를 체크아웃했을 수 있다: git branch --show-current로 작업 브랜치로 돌아간 뒤 한다(포크 동기화는 git push origin develop).`);
