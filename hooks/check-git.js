@@ -70,6 +70,9 @@ process.stdin.on('end', () => {
     return;
   }
   const command = args?.command ?? '';
+  // Records are checked against the state before this command and written only once every part of it passed.
+  const branches = readBranches();
+  const updates = {};
   for (const [, dirArg, sub, rest] of command.matchAll(GIT)) {
     const dir = dirArg ? path.resolve(cwd ?? '.', unquote(dirArg)) : cwd;
     if (sub === 'rebase' || (sub === 'pull' && /--rebase\b|\s-r\b/.test(rest))) deny('rebase하지 않는다. 원격이 앞서면 pull(merge)한다.');
@@ -86,8 +89,7 @@ process.stdin.on('end', () => {
     const operands = words.filter(word => !word.startsWith('-'));
     const target = created ? unquote(created[1]) : operands[0];
     const key = `${session}|${path.resolve(dir ?? '.').toLowerCase()}`;
-    const branches = readBranches();
-    const record = branch => fs.writeFileSync(SESSION_BRANCHES, JSON.stringify({ ...branches, [key]: branch }));
+    const record = branch => { updates[key] = branch; };
     if (team && session && branches[key] && branches[key] !== current && (sub === 'commit' || sub === 'push' || switching)) {
       deny(`이 폴더에는 이 세션이 쓰던 ${branches[key]}이 아니라 ${current}가 체크아웃돼 있다. 다른 작업이 같은 폴더를 쓰고 있으니 이 폴더는 건드리지 말고 빈 풀 worktree(pc-worktree)에서 이어 한다.`);
     }
@@ -117,4 +119,5 @@ process.stdin.on('end', () => {
     const method = /\s(--squash|-s)\b/.test(merge[1]) ? 'squash' : /\s(--rebase|-r)\b/.test(merge[1]) ? 'rebase' : /\s(--merge|-m)\b/.test(merge[1]) ? 'merge' : '';
     checkMerge(refs, method);
   }
+  if (Object.keys(updates).length) fs.writeFileSync(SESSION_BRANCHES, JSON.stringify({ ...readBranches(), ...updates }));
 });

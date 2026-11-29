@@ -63,3 +63,13 @@ test('this session\'s own flagged switch, detach, and rename keep its record', (
   git('branch', '-M', 'feature/3-renamed', 'feature/4-again');
   assert.ok(!denied(dir, session, 'git push origin feature/4-again'));
 });
+
+test('a switch chained before push in one command neither denies itself nor leaves a record when denied', () => {
+  const { dir, git } = repo();
+  const session = `s-${Date.now()}-chain`;
+  assert.ok(!denied(dir, session, 'git checkout -b feature/1-mine'));
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  assert.ok(denied(dir, session, 'git switch -q develop && git stash'));
+  assert.ok(!denied(dir, session, 'git commit -m x'));
+  assert.ok(!denied(dir, session, 'git switch -q develop && git pull -q upstream develop && git push -q origin develop'));
+});
