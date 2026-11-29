@@ -27,7 +27,7 @@ Requirements (product change: feature-flow steps 1 to 4; other work: brainstormi
 - Before every commit of code and before the PR: deslop.
 - Before the PR: pr-review.
 - Before the PR: run the repo lint (project info) and fix every violation. Its PR check must pass.
-- A check that fails without starting (run log: `The job was not started because recent account payments have failed or your spending limit needs to be increased`) is Actions out of minutes or blocked on billing, not a lint failure: do by hand what the project's Actions-down steps say (project info), note it in the PR, and merge on that. Never raise a budget or spending limit. Tell the user once, as the one line `GitHub Actions : 사용량 만료`, with no reason, steps, or end date (user 11/29 「구질구질하게 설명하지말고 한 줄로」).
+- A check that fails without starting (run log: `The job was not started because recent account payments have failed or your spending limit needs to be increased`) is Actions out of minutes or blocked on billing, not a lint failure: do by hand what the project's Actions-down steps say (project info), note it in the PR, and merge on that. Never raise a budget or spending limit. Tell the user once, as the one line `GitHub Actions : 사용량 만료`, with no reason, steps, or end date, and say nothing else about the outage anywhere in the reply (no manual checks done, no skipped notifications) (user 11/29 「구질구질하게 설명하지말고 한 줄로」, 「Action 소진 관련 이야기 다 안해도 되니까」).
 - Issue that still needs sign-off after merge (project info): write `Refs #N` instead of `Closes`.
 - Merge: self-merge per the project's merge policy (project info) as soon as its conditions pass, without asking.
 - Delete your own merged branch without asking.

@@ -1,10 +1,11 @@
 // PreToolUse hook (PC, mcp__ccd_turn__update_plan): once dev:feature-flow is read in the session,
-// a full task list must keep step 1 (인터뷰) instead of jumping to design or build (user 11/29 「인터뷰는 어디갔냐」).
+// a new task's list (scope first_task or new_task) must keep step 1 (인터뷰) instead of jumping to design or build
+// (user 11/29 「인터뷰는 어디갔냐」). Continuation lists are free: the interview may already be done, or the work is not a feature.
 const fs = require('fs');
 
 function check(toolInput, transcript) {
   const items = toolInput?.items;
-  if (!Array.isArray(items) || !transcript.includes('feature-flow/SKILL.md')) return null;
+  if (!Array.isArray(items) || toolInput.scope === 'continuation' || !transcript.includes('feature-flow/SKILL.md')) return null;
   if (items.some(i => /인터뷰/.test(i.content ?? ''))) return null;
   return 'dev:feature-flow를 읽은 작업이다. 할 일 목록에 1단계 인터뷰(brainstorming 질문)를 넣고 단계 번호를 붙인다. 인터뷰를 건너뛰고 설계나 구현으로 가지 않는다(user 11/29 「인터뷰는 어디갔냐」).';
 }
@@ -12,7 +13,8 @@ function check(toolInput, transcript) {
 if (process.argv[2] === '--test') {
   const assert = require('assert');
   const read = 'cat plugins/dev/skills/feature-flow/SKILL.md';
-  assert.ok(check({ items: [{ content: '설계 확정' }, { content: '구현' }] }, read));
+  assert.ok(check({ items: [{ content: '설계 확정' }, { content: '구현' }], scope: 'first_task' }, read));
+  assert.equal(check({ items: [{ content: 'hook 만들기' }], scope: 'continuation' }, read), null);
   assert.equal(check({ items: [{ content: '1 인터뷰: 질문' }, { content: '구현' }] }, read), null);
   assert.equal(check({ items: [{ content: '구현' }] }, 'no skill read'), null);
   assert.equal(check({ advance: true }, read), null);
