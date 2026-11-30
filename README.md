@@ -50,6 +50,5 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `hooks/check-build-path.js` | PC |
 | 메뉴, 설정, 도구 같은 시스템 기능의 기획은 Drive 문서 없이 스레드에서 한다(새 Google 문서를 만들기 전에 묻는다) | `hooks/check-spec-doc.js` (브라우저 도구) | PC |
-| 구현계획 Drive 문서는 작업이 끝나도 휴지통으로 옮기지 않는다(옮기기 전에 묻는다) | `hooks/check-spec-doc.js` (브라우저 도구, 테스트 `node hooks/check-spec-doc.js --test`) | PC |
 | 기능 작업의 할 일 목록은 1단계 인터뷰를 빼지 않는다(feature-flow를 읽은 세션) | `hooks/check-feature-flow-plan.js` (update_plan, 테스트 `node hooks/check-feature-flow-plan.js --test`) | PC |
 | 추천안이 지금 상태 유지인 질문은 하지 않고 그대로 정한 뒤 알린다. 질문 카드에 가운뎃점을 쓰지 않는다 | `hooks/check-question.js` (AskUserQuestion, 테스트 `node hooks/check-question.js --test`) | PC |

@@ -29,5 +29,4 @@
 ## Sources
 - Meeting minutes: the latest file in the project files meeting/ folder; the user-edited Discord version wins.
 - Game spec (기획서): see the team repo's CLAUDE.md. Game planning and design content (specs, plans, art or task lists) goes to Google Docs in that Drive folder (system features: the thread, dev:feature-flow step 2), never into the repo (no repo doc, issue, or PR for it).
-- Implementation plan docs (`프로젝트길_<주제>_구현계획`) stay in that Drive folder after their work merges, for planners to read and edit; never trash them (user 11/30 「공방 구현 계획은 기획자가 보고 수정할 수 있도록 남겨두자」; `hooks/check-spec-doc.js` asks first).
 - Art and sound work needed: update the Google Sheet 「프로젝트길_필요한_아트_목록」 in that Drive folder. Tab 「목록」, one row per item: 분류, 대상, 만들 것, 지금, 관련 이슈, 우선순위, 담당, 상태 (없음, 임시, 완료); tab 「안내」 holds the art direction. Extend it, never a new sheet or doc.
