@@ -1,6 +1,11 @@
 // PreToolUse hook (Bash, PowerShell): deny PC commands that open a visible window and take the user's focus.
+// A script file the command runs (.sh, .ps1, .bat, .cmd) is read and checked too.
+// Unity in batchmode still takes focus when it renders (no -nographics), so that run must start hidden
+// (user 11/30 「포커스 가져가지말고 백그라운드로 돌려」).
+const fs = require('fs');
 const CHECKS = [
   { launches: /unity(\.exe)?\b/i, allowed: /-batchmode/i, what: 'Unity를 -batchmode 없이' },
+  { launches: /unity(\.exe)?\b/i, allowed: /-nographics|-WindowStyle\s+Hidden/i, what: 'Unity를 -nographics도 Start-Process -WindowStyle Hidden도 없이' },
   { launches: /blender(\.exe)?\b/i, allowed: /\s(-b|--background)\b/i, what: 'Blender를 -b 없이' },
   { launches: /chrome(\.exe)?\b/i, allowed: /--headless/i, what: 'Chrome 창을' },
   { launches: /start-process/i, allowed: /-WindowStyle\s+Hidden/i, what: 'Start-Process를 -WindowStyle Hidden 없이' },
@@ -10,7 +15,10 @@ const LAUNCH = /start-process|(^|[;|&(]\s*)(start\s|(?<!&)&\s|"[^"]*\.exe"|[^\s"
 let input = '';
 process.stdin.on('data', chunk => { input += chunk; });
 process.stdin.on('end', () => {
-  const command = JSON.parse(input).tool_input?.command ?? '';
+  let command = JSON.parse(input).tool_input?.command ?? '';
+  for (const [, file] of command.matchAll(/["']?([^\s"']+\.(?:sh|ps1|bat|cmd))["']?/gi)) {
+    try { command += '\n' + fs.readFileSync(file, 'utf8'); } catch {}
+  }
   if (!LAUNCH.test(command)) return;
   const hit = CHECKS.find(check => check.launches.test(command) && !check.allowed.test(command));
   if (!hit) return;
