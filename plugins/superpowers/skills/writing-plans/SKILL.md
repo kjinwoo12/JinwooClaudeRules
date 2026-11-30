@@ -175,7 +175,9 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 ## Execution Handoff
 
-After saving and self-reviewing the plan, link it and ask your human
-partner to approve it on a `request_decision` card. Implement it yourself
-in this thread after approval, task by task, following the dev skills
-the tasks trigger (for example dev:unity-work, dev:github-pr).
+After saving and self-reviewing the plan, link it in a report and start
+implementing at once: the plan needs no approval
+([dev:feature-flow](../../../dev/skills/feature-flow/SKILL.md) step 4 is
+the last one). Implement it yourself in this thread, task by task,
+following the dev skills the tasks trigger (for example dev:unity-work,
+dev:github-pr).
