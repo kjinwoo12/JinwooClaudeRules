@@ -32,6 +32,7 @@ Skills are files in this repo, not installed plugins: when a trigger fits, read 
 - Starting or instructing a Remote Control session → [dev:remote-control](../plugins/dev/skills/remote-control/SKILL.md)
 - A desktop app on the PC other than Unity → [dev:desktop-apps](../plugins/dev/skills/desktop-apps/SKILL.md)
 - Writing or cleaning up any document (plan, spec draft, Claude Doc, minutes, report, repo doc) → [dev:doc-writing](../plugins/dev/skills/doc-writing/SKILL.md)
+- Writing or revising lecture chapters (education docs repo `docs/`, any beginner course material) → [dev:lecture-docs](../plugins/dev/skills/lecture-docs/SKILL.md)
 - Repo docs, any text teammates read → [dev:team-docs](../plugins/dev/skills/team-docs/SKILL.md)
 - End of a task that wrote files on the PC → [dev:pc-scratch-cleanup](../plugins/dev/skills/pc-scratch-cleanup/SKILL.md)
 - Creating or editing a skill → anthropic-skills:skill-creator; before committing, check each added line against the split rule (One source for rules), even if a relay says where it goes.
