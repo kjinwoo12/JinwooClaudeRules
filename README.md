@@ -40,7 +40,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 이 세션이 체크아웃한 브랜치를 다른 작업이 바꿔 놓은 폴더에서는 커밋, push, 브랜치 전환을 하지 않고 빈 풀 워크트리로 옮긴다 | `hooks/check-git.js` (테스트 `node --test hooks/tests/check-git.test.js`) | 클라우드, PC |
 | 에디터 노이즈와 오디오 끄기(`m_DisableAudio: 1`)를 커밋하지 않는다 | `hooks/check-git.js` | PC |
 | 팀이 보는 GitHub 글에 claude.ai 링크, 물결 취소선을 넣지 않는다 | `hooks/check-github-text.js` | 클라우드, PC |
-| 교육 자료 학습 문서에 취소선을 넣지 않는다(범위 `~`는 `\~`) | 교육 자료 저장소 `.cursor/skills/docs-review/scripts/check-strikethrough.ps1` | 교육 자료 커밋 전 |
+| 교육 자료 학습 문서에 취소선을 넣지 않는다(범위 `~`는 `\~`) | 교육 자료 저장소 `.githooks/pre-commit` → `.cursor/skills/docs-review/scripts/check-strikethrough.ps1` | 교육 자료 커밋 |
 | AI 리뷰 지적을 고치지 않고 PR을 열지 않는다(사용자 결정, 오탐만 예외) | `hooks/check-github-text.js` | 클라우드, PC |
 | 기능 PR은 승인받은 기획서 링크(작은 수정이면 그 사유) 없이 열지 않는다(9단계 순서) | `hooks/check-github-text.js` | 클라우드, PC |
 | 가운뎃점을 쓰지 않는다(답장, 커밋, GitHub 글) | `hooks/block-asking.js`, `hooks/check-git.js`, `hooks/check-github-text.js` | 클라우드, PC |
