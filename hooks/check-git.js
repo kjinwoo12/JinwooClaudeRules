@@ -79,10 +79,10 @@ process.stdin.on('end', () => {
     if (sub === 'clean' && !/\s(-n|--dry-run)\b/.test(rest)) deny('git clean은 쓰지 않는다. 추적 안 되는 파일은 목록으로 보고하고, 노이즈는 그 경로만 지운다.');
     if (sub === 'stash' && !/^\s+(list|show)\b/.test(rest)) deny('stash하지 않는다. 노이즈는 git restore로 버리고, 남의 작업은 그대로 둔다(unity-editor-noise).');
     const created = rest.match(sub === 'switch' ? /\s-[cC]\s+(\S+)/ : sub === 'checkout' ? /\s-[bB]\s+(\S+)/ : sub === 'branch' ? /^\s+([^-\s]\S*)/ : null);
-    if (created && run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM) && !BRANCH_OK.test(unquote(created[1]))) {
+    if (created && TEAM && run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM) && !BRANCH_OK.test(unquote(created[1]))) {
       deny(`팀 저장소 브랜치 이름은 feature/<이슈번호>-<영어-소문자>, release/*, hotfix/*, sync/main-to-develop(RELEASE.md 충돌 해결)다: ${created[1]}`);
     }
-    const team = run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM);
+    const team = !!TEAM && run('git', ['remote', '-v'], dir).toLowerCase().includes(TEAM);
     const current = team ? run('git', ['branch', '--show-current'], dir) : '';
     const switching = (sub === 'checkout' || sub === 'switch') && !/\s--(\s|$)/.test(rest);
     const words = rest.replace(/\s\d*[<>].*$/, '').trim().split(/\s+/).filter(Boolean).map(unquote);

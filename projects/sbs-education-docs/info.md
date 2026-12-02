@@ -8,3 +8,4 @@
 
 ## PC
 - Academy PC clone: the workspace folder's `SBSGameAcademy_EducationDocs/` (workspace CLAUDE.md 「This PC」).
+- Home PC (`F:\git\SBSGameAcademy_EducationDocs`): the rules repo is cloned inside it as `JinwooClaudeRules/` (git-excluded via `.git/info/exclude`), like ProjectGilOrganization, because `CLAUDE.local.md` imports from outside the folder were skipped (user 12/3 「여기 안으로 가져와 그럼」). `CLAUDE.local.md` imports `@JinwooClaudeRules/...`; `.claude/settings.local.json` wires that clone's `hooks/` and pulls it at SessionStart.

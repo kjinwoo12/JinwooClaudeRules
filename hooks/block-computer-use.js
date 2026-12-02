@@ -1,0 +1,28 @@
+// PreToolUse hook (PC, mcp__computer-use__*): desktop apps go through agent-desktop headless; computer use only after the user allows it.
+function check(toolName) {
+  if (/^mcp__computer-use__/.test(toolName ?? '')) {
+    return 'computer use 대신 mcp__agent-desktop__* 도구를 화면 없이 쓴다(user 12/3 「Computer Use 말고 agent-desktop 쓰라니까」, dev:desktop-apps). agent-desktop으로 안 되는 경우에만 허용한다.';
+  }
+  return null;
+}
+
+if (process.argv[2] === '--test') {
+  const assert = require('assert');
+  assert.ok(check('mcp__computer-use__screenshot'));
+  assert.ok(check('mcp__computer-use__request_access'));
+  assert.equal(check('mcp__agent-desktop__desktop_snapshot'), null);
+  console.log('ok');
+  process.exit(0);
+}
+
+let input = '';
+process.stdin.on('data', chunk => { input += chunk; });
+process.stdin.on('end', () => {
+  const reason = check(JSON.parse(input).tool_name);
+  if (reason) {
+    // 무조건 막지 않는다(user 12/3 「무조건 막지는 말고」): 사용자에게 묻는다.
+    console.log(JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: reason },
+    }));
+  }
+});
