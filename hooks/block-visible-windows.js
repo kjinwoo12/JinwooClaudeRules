@@ -3,6 +3,9 @@
 // Unity in batchmode still takes focus when it renders (no -nographics), so that run must start hidden
 // (user 11/30 「포커스 가져가지말고 백그라운드로 돌려」).
 const fs = require('fs');
+// A Unity editor in off-screen capture mode moves its own window off screen without focus, so it may start
+// minimized with UI (user 12/3 「이거 계속 나오는데 좀 고쳐라」).
+const OFFSCREEN_UNITY = /LANTERN_SHOT_OFFSCREEN\s*=\s*["']?1\b[\s\S]*unity(\.exe)?\b[\s\S]*-WindowStyle\s+(Minimized|Hidden)/i;
 const CHECKS = [
   { launches: /unity(\.exe)?\b/i, allowed: /-batchmode/i, what: 'Unity를 -batchmode 없이' },
   { launches: /unity(\.exe)?\b/i, allowed: /-nographics|-WindowStyle\s+Hidden/i, what: 'Unity를 -nographics도 Start-Process -WindowStyle Hidden도 없이' },
@@ -20,6 +23,7 @@ process.stdin.on('end', () => {
     try { command += '\n' + fs.readFileSync(file, 'utf8'); } catch {}
   }
   if (!LAUNCH.test(command)) return;
+  if (OFFSCREEN_UNITY.test(command) && !/chrome(\.exe)?\b|blender(\.exe)?\b/i.test(command)) return;
   const hit = CHECKS.find(check => check.launches.test(command) && !check.allowed.test(command));
   if (!hit) return;
   console.log(JSON.stringify({

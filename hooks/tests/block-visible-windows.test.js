@@ -27,6 +27,14 @@ test('Unity batchmode that renders must start hidden', () => {
   assert.ok(!denied('Start-Process -FilePath Unity.exe -ArgumentList "-batchmode -runTests" -WindowStyle Hidden -Wait'));
 });
 
+test('Unity editor launched in off-screen capture mode is allowed', () => {
+  // user 12/3 「이거 계속 나오는데 좀 고쳐라」: the capture editor moves its own window off screen
+  const offscreen = '$env:LANTERN_SHOT_WATCH="1"; $env:LANTERN_SHOT_OFFSCREEN="1"; $env:LANTERN_SHOT_X="0"; ';
+  assert.ok(!denied(offscreen + 'Start-Process "F:\\Unity\\6000.6.7f1\\Editor\\Unity.exe" -ArgumentList "-force-d3d11 -projectPath x" -WindowStyle Minimized'));
+  assert.ok(denied('$env:LANTERN_SHOT_OFFSCREEN="0"; Start-Process "F:\\Unity\\6000.6.7f1\\Editor\\Unity.exe" -ArgumentList "-projectPath x" -WindowStyle Minimized'));
+  assert.ok(denied(offscreen + 'Start-Process chrome.exe'));
+});
+
 test('a script file the command runs is checked too', () => {
   const fs = require('fs');
   const os = require('os');
