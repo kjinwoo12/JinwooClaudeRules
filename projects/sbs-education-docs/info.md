@@ -4,7 +4,7 @@
 - Repo: kjinwoo1234/SBSGameAcademy_EducationDocs (lecture material). Default branch master.
 - Merge policy: no branches, no PRs. Commit on master and push straight to origin master (user 12/1 「이 레포는 브랜치 따로 안파고, PR 도 안하고 master에서 바로 하기」). So github-newbranch, pr-review, pr-issue-sync and branch-cleanup do not apply; github-pr applies only to its commit and push steps.
 - Writing rules for `docs/`: dev:lecture-docs. The repo has no agent rules or skills of its own (removed 12/1, user 「학습 자료 레포 내 있는 지침 및 스킬들 다 없애」).
-- Commit checks: `.githooks/pre-commit` runs `.githooks/check-strikethrough.ps1` (no strikethrough in learning material, user 12/1; `-Fix` escapes range `~` as `~`) and `.githooks/check-lecture.ps1` (rewritten chapters: 25 problems 15/7/3 with answers, no meta text, images exist). Every clone needs `git config core.hooksPath .githooks`; check it at session start.
+- Commit checks: `.githooks/pre-commit` runs `.githooks/check-strikethrough.ps1` (no strikethrough in learning material, user 12/1; `-Fix` escapes range `~` as `~`) and `.githooks/check-lecture.ps1` (rewritten chapters: 0-5 problems with answers, older 25/10 splits still pass, no meta text, images exist). Every clone needs `git config core.hooksPath .githooks`; check it at session start.
 
 ## PC
 - Academy PC clone: the workspace folder's `SBSGameAcademy_EducationDocs/` (workspace CLAUDE.md 「This PC」).

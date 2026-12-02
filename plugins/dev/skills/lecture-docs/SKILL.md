@@ -1,6 +1,6 @@
 ---
 name: "lecture-docs"
-description: "Writing or revising lecture chapters for beginners (SBS education docs repo `docs/<course>/NN-*.md`, or any step-by-step programming course): concept order, depth of explanation, screenshots, 25 practice problems per chapter, no meta text. Use for any chapter rewrite, new chapter, course reorder, or review of teaching material, even when the ask only says 학습 자료/교육 자료 개선."
+description: "Writing or revising lecture chapters for beginners (SBS education docs repo `docs/<course>/NN-*.md`, or any step-by-step programming course): concept order, depth of explanation, screenshots, 0-5 practice problems per chapter, no meta text. Use for any chapter rewrite, new chapter, course reorder, or review of teaching material, even when the ask only says 학습 자료/교육 자료 개선."
 ---
 
 # Lecture chapters for beginners
@@ -26,12 +26,11 @@ Readers have almost no programming background and learn the chapters in order. E
 - Cover the errors and warnings the tool will actually show at that point (for example Visual Studio C4996 for `scanf`, C4700 for an uninitialized variable) with both the cause and every fix the learner may need (project setting and code).
 
 ## Practice problems
-- Every grammar chapter ends with 25 problems: 15 쉬움, 7 보통, 3 어려움, in that order, numbered 1-25, each with input/output examples. Concept-only chapters (intro, setup) use quiz-style problems (빈칸, OX, 순서 맞추기, 짧은 서술) with the same 15/7/3 split.
-- Difficulty climbs in small steps; a hard pattern (star printing, recursion) gets several easier lead-in problems first.
+- Each chapter ends with 0-5 problems (user 12/3), numbered `### 1. 제목`, no difficulty headings, easiest first. Grammar chapters give input/output examples; concept-only chapters (intro, setup) use quiz-style problems (빈칸, OX, 순서 맞추기, 짧은 서술). With 0 problems, leave out `## 연습문제`. Chapters rewritten before 12/3 keep their 25 (15/7/3) or 10 (5/3/2) until rewritten again.
 - Each problem has its answer right below in `<details><summary>정답</summary> ... </details>`, with code that uses only what the course has taught so far.
 
 ## Writing
 - No meta text: no "이 장에서는 ~을 배웁니다", "앞에서 본 것처럼", "다음 장에서 자세히" (except the one-line forward pointer above), notes to the instructor, or remarks about the document itself.
 - 합니다체, short sentences, terms in bold at first use with a one-line definition.
-- Chapter skeleton: `# Chapter NN 제목`, `## 학습 목표`, `## 본문` with `### NN-1 ...` sections, `## 연습문제` (`### 쉬움`, `### 보통`, `### 어려움`), then `---` and a link to the course README.
+- Chapter skeleton: `# Chapter NN 제목`, `## 학습 목표`, `## 본문` with `### NN-1 ...` sections, `## 연습문제` (`### 1. ...`), then `---` and a link to the course README.
 - After writing, run the repo checks (strikethrough check and `.githooks/check-lecture.ps1` on the changed chapters) and fix every failure.
