@@ -1,5 +1,5 @@
 // PreToolUse hook (PC, Bash|PowerShell): git and gh run as the GitHub account that owns the repo. argv[2]: default account, argv[3..]: other accounts.
-// A repo whose remote belongs to another account gets that account as its local git credential username; a gh command gets `gh auth switch` to the wanted account.
+// Each GitHub repo gets its owner's account (another account if a remote is theirs, else the default) as its local git credential username; a gh command gets `gh auth switch` to the wanted account.
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -38,9 +38,11 @@ process.stdin.on('end', () => {
   const dirs = [cwd, ...[...command.matchAll(GIT_DIR)].map(match => path.resolve(cwd ?? '.', match[1].replace(/^["']|["']$/g, '')))];
   let wanted = owner(command);
   for (const dir of new Set(dirs)) {
-    const account = owner(run('git', ['remote', '-v'], dir) ?? '');
-    if (!account) continue;
-    wanted ??= account;
+    const remotes = run('git', ['remote', '-v'], dir) ?? '';
+    if (!/github\.com/i.test(remotes)) continue;
+    // Without a username the credential manager opens an account picker window once two accounts are stored.
+    const account = owner(remotes) ?? DEFAULT;
+    if (account !== DEFAULT) wanted ??= account;
     if (run('git', ['config', '--local', USERNAME_KEY], dir) !== account) run('git', ['config', '--local', USERNAME_KEY, account], dir);
   }
   if (!gh) return;
