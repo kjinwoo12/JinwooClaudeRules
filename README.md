@@ -40,6 +40,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 팀 저장소 develop, main이 체크아웃된 채 커밋하거나 upstream으로 push하지 않는다(같은 폴더를 다른 스레드가 바꿔 체크아웃한 경우) | `hooks/check-git.js` (테스트 `node --test hooks/tests/check-git.test.js`) | 클라우드, PC |
 | 개편한 챕터는 연습문제 25개(15/7/3)와 정답을 갖추고 메타 문구를 쓰지 않는다 | 교육 자료 저장소 `.githooks/check-lecture.ps1` (pre-commit) | 교육 자료 저장소 |
 | 이 세션이 체크아웃한 브랜치를 다른 작업이 바꿔 놓은 폴더에서는 커밋, push, 브랜치 전환을 하지 않고 빈 풀 워크트리로 옮긴다 | `hooks/check-git.js` (테스트 `node --test hooks/tests/check-git.test.js`) | 클라우드, PC |
+| git과 gh는 저장소 주인 계정으로 실행한다(다른 계정 저장소면 git 자격 증명 사용자명을 정하고 gh 계정을 바꾼다) | `hooks/switch-git-account.js` (연결: `~/.claude/settings.json`, 테스트 `node hooks/switch-git-account.js --test`) | PC |
 | 에디터 노이즈와 오디오 끄기(`m_DisableAudio: 1`)를 커밋하지 않는다 | `hooks/check-git.js` | PC |
 | 팀이 보는 GitHub 글에 claude.ai 링크, 물결 취소선을 넣지 않는다 | `hooks/check-github-text.js` | 클라우드, PC |
 | 교육 자료 학습 문서에 취소선을 넣지 않는다(범위 `~`는 `\~`) | 교육 자료 저장소 `.githooks/pre-commit` → `.githooks/check-strikethrough.ps1` | 교육 자료 커밋 |
