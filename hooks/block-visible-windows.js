@@ -6,9 +6,12 @@ const fs = require('fs');
 // A Unity editor in off-screen capture mode moves its own window off screen without focus, so it may start
 // minimized with UI (user 12/3 「이거 계속 나오는데 좀 고쳐라」).
 const OFFSCREEN_UNITY = /LANTERN_SHOT_OFFSCREEN\s*=\s*["']?1\b[\s\S]*unity(\.exe)?\b[\s\S]*-WindowStyle\s+(Minimized|Hidden)/i;
+// Only the editor or Hub executable, or a -projectPath argument, counts as a Unity launch: a folder like F:\Unity\...
+// or Get-Process Unity in a script is not one (user 12/3 「훅 고치고 찍기」).
+const UNITY = /\bunity( hub)?\.exe\b|-projectPath\b/i;
 const CHECKS = [
-  { launches: /unity(\.exe)?\b/i, allowed: /-batchmode/i, what: 'Unity를 -batchmode 없이' },
-  { launches: /unity(\.exe)?\b/i, allowed: /-nographics|-WindowStyle\s+Hidden/i, what: 'Unity를 -nographics도 Start-Process -WindowStyle Hidden도 없이' },
+  { launches: UNITY, allowed: /-batchmode/i, what: 'Unity를 -batchmode 없이' },
+  { launches: UNITY, allowed: /-nographics|-WindowStyle\s+Hidden/i, what: 'Unity를 -nographics도 Start-Process -WindowStyle Hidden도 없이' },
   { launches: /blender(\.exe)?\b/i, allowed: /\s(-b|--background)\b/i, what: 'Blender를 -b 없이' },
   { launches: /chrome(\.exe)?\b/i, allowed: /--headless/i, what: 'Chrome 창을' },
   { launches: /start-process/i, allowed: /-WindowStyle\s+Hidden/i, what: 'Start-Process를 -WindowStyle Hidden 없이' },

@@ -46,6 +46,14 @@ test('a script file the command runs is checked too', () => {
   fs.unlinkSync(script);
 });
 
+test('a hidden launch whose path or text only names Unity is allowed', () => {
+  // user 12/3 「훅 고치고 찍기」: explorer on F:\Unity\... and scripts calling Get-Process Unity were denied as Unity launches
+  assert.ok(!denied('Start-Process explorer.exe -ArgumentList \'/select,"F:\\Unity\\6000.6.7f1\\Editor\\Data\\Mono.Data.Sqlite.dll"\' -WindowStyle Hidden'));
+  assert.ok(!denied('$p = Get-Process Unity; Start-Process "F:\\tools\\app.exe" -WindowStyle Hidden'));
+  assert.ok(denied('& "F:\\Unity\\6000.6.7f1\\Editor\\Unity" -projectPath x'));
+  assert.ok(denied('Start-Process "C:\\Program Files\\Unity Hub\\Unity Hub.exe" -WindowStyle Hidden'));
+});
+
 test('a bash && chain that only names Unity is allowed', () => {
   assert.ok(!denied('cd x && git commit -m "unity-work: fix" && git push'));
   assert.ok(!denied('cd memory && rm unity-mcp-off-use-cli.md && ls'));
