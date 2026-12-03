@@ -89,8 +89,10 @@ process.stdin.on('end', () => {
     const operands = words.filter(word => !word.startsWith('-'));
     const target = created ? unquote(created[1]) : operands[0];
     const key = `${session}|${path.resolve(dir ?? '.').toLowerCase()}`;
-    const record = branch => { updates[key] = branch; };
-    if (team && session && branches[key] && branches[key] !== current && (sub === 'commit' || sub === 'push' || switching)) {
+    // A record is written before the command runs. If the command never ran (another check denied it), the folder is still on the branch recorded as `from`.
+    const record = branch => { updates[key] = branch; updates[`${key}|from`] = current; };
+    const unrun = branches[`${key}|from`] === current;
+    if (team && session && branches[key] && branches[key] !== current && !unrun && (sub === 'commit' || sub === 'push' || switching)) {
       deny(`이 폴더에는 이 세션이 쓰던 ${branches[key]}이 아니라 ${current}가 체크아웃돼 있다. 다른 작업이 같은 폴더를 쓰고 있으니 이 폴더는 건드리지 말고 빈 풀 worktree(pc-worktree)에서 이어 한다.`);
     }
     // A detached HEAD records '' so the next switch passes; `branch -m [old] new` follows this session's own rename.

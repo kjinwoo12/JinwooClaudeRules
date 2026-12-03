@@ -73,3 +73,15 @@ test('a switch chained before push in one command neither denies itself nor leav
   assert.ok(!denied(dir, session, 'git commit -m x'));
   assert.ok(!denied(dir, session, 'git switch -q develop && git pull -q upstream develop && git push -q origin develop'));
 });
+
+test('a switch the hook passed but that never ran does not block the session afterwards', () => {
+  const { dir, git } = repo();
+  const session = `s-${Date.now()}-unrun`;
+  assert.ok(!denied(dir, session, 'git checkout -b feature/1-mine'));
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git checkout -q develop'));
+  assert.ok(!denied(dir, session, 'git push origin feature/1-mine'));
+  assert.ok(!denied(dir, session, 'git checkout -q develop'));
+  git('checkout', '-q', '-b', 'feature/2-other');
+  assert.ok(denied(dir, session, 'git push origin feature/1-mine'));
+});
