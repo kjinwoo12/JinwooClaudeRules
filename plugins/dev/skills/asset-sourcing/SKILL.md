@@ -22,3 +22,4 @@ description: "Before making or adding any sound, texture, VFX, model, animation,
 - Final report and PR: per asset brought in, what it is for, name, license, its source link checked to open this turn, and its repo path. An asset without its link is not reported as done.
 - Never synthesize sound in code or a script: you cannot hear it (repo lint blocks `AudioClip.Create` outside tests). For a sourced sound check only length, peak, and loudness (ffmpeg `loudnorm` measure) for clipping and level; tone stays unchecked: the art sheet row gets 「임시」, the PR's open-design-values section says it needs a listen.
 - Visual assets: unity-work 「Look and sound」 for references and the visual check.
+- Never draw icons, UI art, or textures yourself (user 12/04 「넌 그냥 아이콘 만들지마라」; `hooks/block-drawn-images.js`): report sourced candidates, or leave the art sheet row 「없음」 for the artist.
