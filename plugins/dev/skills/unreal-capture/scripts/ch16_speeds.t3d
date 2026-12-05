@@ -1,0 +1,44 @@
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_0"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.Actor'",MemberName="ReceiveBeginPlay")
+   bOverrideFunction=True
+   NodePosX=0
+   NodePosY=0
+   CustomProperties Pin (PinId=A1600000000000000000000000000001,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(K2Node_CallFunction_0 A1600000000000000000000000000011,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_0"
+   FunctionReference=(MemberName="SetSpeeds",bSelfContext=True)
+   NodePosX=320
+   NodePosY=0
+   CustomProperties Pin (PinId=A1600000000000000000000000000011,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_Event_0 A1600000000000000000000000000001,),)
+   CustomProperties Pin (PinId=A1600000000000000000000000000012,PinName="NewFloatSpeed",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="50.000000",)
+   CustomProperties Pin (PinId=A1600000000000000000000000000013,PinName="NewRotationSpeed",PinType.PinCategory="real",PinType.PinSubCategory="float",DefaultValue="90.000000",)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_Event Name="K2Node_Event_1"
+   EventReference=(MemberParent="/Script/CoreUObject.Class'/Script/Practice.FloatingActor'",MemberName="OnSpeedsChanged")
+   bOverrideFunction=True
+   NodePosX=0
+   NodePosY=240
+   CustomProperties Pin (PinId=A1600000000000000000000000000021,PinName="then",Direction="EGPD_Output",PinType.PinCategory="exec",LinkedTo=(K2Node_CallFunction_3 A1600000000000000000000000000041,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_1"
+   bIsPureFunc=True
+   FunctionReference=(MemberName="GetTotalSpeed",bSelfContext=True)
+   NodePosX=0
+   NodePosY=400
+   CustomProperties Pin (PinId=A1600000000000000000000000000031,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="real",PinType.PinSubCategory="float",LinkedTo=(K2Node_CallFunction_2 A1600000000000000000000000000051,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_2"
+   bIsPureFunc=True
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetStringLibrary'",MemberName="Conv_DoubleToString")
+   NodePosX=240
+   NodePosY=400
+   CustomProperties Pin (PinId=A1600000000000000000000000000051,PinName="InDouble",PinType.PinCategory="real",PinType.PinSubCategory="double",LinkedTo=(K2Node_CallFunction_1 A1600000000000000000000000000031,),)
+   CustomProperties Pin (PinId=A1600000000000000000000000000052,PinName="ReturnValue",Direction="EGPD_Output",PinType.PinCategory="string",LinkedTo=(K2Node_CallFunction_3 A1600000000000000000000000000042,),)
+End Object
+Begin Object Class=/Script/BlueprintGraph.K2Node_CallFunction Name="K2Node_CallFunction_3"
+   FunctionReference=(MemberParent="/Script/CoreUObject.Class'/Script/Engine.KismetSystemLibrary'",MemberName="PrintString")
+   NodePosX=480
+   NodePosY=240
+   CustomProperties Pin (PinId=A1600000000000000000000000000041,PinName="execute",PinType.PinCategory="exec",LinkedTo=(K2Node_Event_1 A1600000000000000000000000000021,),)
+   CustomProperties Pin (PinId=A1600000000000000000000000000042,PinName="InString",PinType.PinCategory="string",LinkedTo=(K2Node_CallFunction_2 A1600000000000000000000000000052,),)
+End Object
