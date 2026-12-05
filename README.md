@@ -21,7 +21,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 보드 카드를 총괄 확인으로 옮기지 않는다 | `hooks/block-signoff-status.js` | PC |
 | 사용자 화면에 창을 띄우지 않는다(Unity, Blender, Chrome, Start-Process). 화면 밖 촬영 모드(`LANTERN_SHOT_OFFSCREEN=1`) Unity 에디터는 허용. Unity 실행은 `Unity.exe`, `Unity Hub.exe`, `-projectPath`로만 판단(경로의 `Unity` 폴더는 아님) | `hooks/block-visible-windows.js` (테스트 `node --test hooks/tests/block-visible-windows.test.js`) | PC |
 | 데스크톱 앱은 agent-desktop으로 다루고, computer use는 사용자가 허락할 때만 쓴다 | `hooks/block-computer-use.js` (묻기, 테스트 `node hooks/block-computer-use.js --test`) | PC |
-| Chrome은 탭 하나만, 새 창 없이 쓴다 | `hooks/block-extra-chrome-tabs.js` | 클라우드 |
+| Chrome은 탭 하나만, 새 창 없이 쓴다. Drive 파일은 double_click(새 탭) 대신 같은 탭 navigate로 연다 | `hooks/block-extra-chrome-tabs.js` (테스트 `node --test hooks/tests/block-extra-chrome-tabs.test.js`) | PC, 클라우드 |
 | 작업 폴더 안 파일 삭제는 허용 버튼 없이 한다 | `hooks/allow-workfolder-deletes.js` | PC |
 | 워크트리가 거부되면 묻지 않고 메인 폴더 새 브랜치로 계속한다 | `hooks/worktree-fallback.js` | PC |
 | 워크트리는 고정 풀만 쓰고 지우지 않는다(이슈마다 새로 만들지 않는다) | `hooks/block-worktree-churn.js` | PC |
