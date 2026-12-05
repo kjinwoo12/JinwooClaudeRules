@@ -5,11 +5,11 @@ description: "Driving and capturing the Unreal Editor in the background for lect
 
 # Unreal editor capture
 
-Scripts: `scripts/` here. They keep state in `%TEMP%\ue_shots\` (`proj.txt` = project folder, `raw\` = raw captures, `lock`, `prev_fg.txt`). Coordinates are monitor-2 local (0..1919, 1920x1080 at x 1920).
+Scripts: `scripts/` here. Run them from the work folder; they keep state in `temp\ue_shots\` under it (`proj.txt` = project folder, `raw\` = raw captures, `lock`, `prev_fg.txt`). Coordinates are monitor-2 local (0..1919, 1920x1080 at x 1920).
 
 ## Setup
-- Make a real project (project browser template, or a C++ project per the chapter). Put the capture project outside the repo; delete it when the chapter set is done.
-- Copy `scripts/init_unreal.py` to `<Project>/Content/Python/`. Write the project folder into `%TEMP%\ue_shots\proj.txt`.
+- Make a real project (project browser template, or a C++ project per the chapter). Put the capture project in the work folder's `temp\` (the project's info file names it); delete it when the chapter set is done.
+- Copy `scripts/init_unreal.py` to `<Project>/Content/Python/`. Write the project folder into `temp\ue_shots\proj.txt`.
 - Launch hidden, Korean UI, private layout (never touches the user's global layout):
   `Start-Process -WindowStyle Hidden <UE>\Engine\Binaries\Win64\UnrealEditor.exe "<uproject> -culture=ko -nosplash -EditorLayoutIni=<Project>\Saved\ShotsLayout.ini"`.
   Then `win.ps1 <pid>` (or `ShowWindow(hwnd,4)` + `SetWindowPos(1920,0,1920,1040,NOACTIVATE)`) to show it on monitor 2 without focus. `allwin.ps1` lists every window of the pid, with visibility.

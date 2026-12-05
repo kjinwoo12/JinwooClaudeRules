@@ -44,8 +44,8 @@ function VK($n) { if ($vk.ContainsKey($n)) { return [int]$vk[$n] } ; return [int
 $u=[uint32]$procId
 $script:kh = [Msg]::Pick($u, -1, -1)   # 키는 가장 큰 창으로
 $btn = 0
-function Lock { $t=0; while ($true) { try { New-Item -ItemType Directory $env:TEMP\ue_shots\lock -ErrorAction Stop | Out-Null; break } catch { $t++; if ($t -gt 240) { throw "lock timeout" }; Start-Sleep -Milliseconds 500 } } }
-function Unlock { Remove-Item $env:TEMP\ue_shots\lock -Force -ErrorAction SilentlyContinue }
+function Lock { $t=0; while ($true) { try { New-Item -ItemType Directory "$((Get-Location).Path)\temp\ue_shots\lock" -ErrorAction Stop | Out-Null; break } catch { $t++; if ($t -gt 240) { throw "lock timeout" }; Start-Sleep -Milliseconds 500 } } }
+function Unlock { Remove-Item "$((Get-Location).Path)\temp\ue_shots\lock" -Force -ErrorAction SilentlyContinue }
 function MM($x,$y) { [Msg]::M($u,0x200,$script:btn,1920+[int]$x,[int]$y); Start-Sleep -Milliseconds 40 }
 foreach ($c in ($cmds -split ';')) {
   $a = $c.Trim() -split '\s+', 2; if (-not $a[0]) { continue }

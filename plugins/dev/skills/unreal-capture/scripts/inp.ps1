@@ -1,5 +1,5 @@
 # usage: inp.ps1 "<cmd>;<cmd>;..." [-capName name -procId pid]
-# 좌표는 모니터 2 기준(0..1919). 락($env:TEMP\ue_shots\lock)을 잡고 입력 후 해제한다.
+# 좌표는 모니터 2 기준(0..1919). 락(temp\ue_shots\lock)을 잡고 입력 후 해제한다.
 # cmd: click x y | rclick x y | dclick x y | move x y | drag x1 y1 x2 y2 | down x y | up x y
 #      key <vk names with +> (예: ctrl+v, shift+2, enter, esc) | text <문자열> | wait ms | wheel n
 #      kdown <vk> | kup <vk> | cap name (입력 도중 캡처, 메뉴가 열린 상태 등)
@@ -26,7 +26,7 @@ function KU($n) { $v=VK $n; [Inp]::keybd_event($v,[byte][Inp]::MapVirtualKey($v,
 function Pos($x,$y) { [Inp]::SetCursorPos(1920+[int]$x,[int]$y) | Out-Null; Start-Sleep -Milliseconds 60; [Inp]::mouse_event(1,1,0,0,[UIntPtr]::Zero); [Inp]::mouse_event(1,-1,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80 }
 function SmoothTo($x1,$y1,$x2,$y2) { $n=12; for($i=1;$i -le $n;$i++){ [Inp]::SetCursorPos(1920+[int]($x1+($x2-$x1)*$i/$n),[int]($y1+($y2-$y1)*$i/$n)) | Out-Null; [Inp]::mouse_event(1,1,0,0,[UIntPtr]::Zero); [Inp]::mouse_event(1,-1,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 25 } }
 $tries=0
-while ($true) { try { New-Item -ItemType Directory $env:TEMP\ue_shots\lock -ErrorAction Stop | Out-Null; break } catch { $tries++; if ($tries -gt 240) { throw "lock timeout" }; Start-Sleep -Milliseconds 500 } }
+while ($true) { try { New-Item -ItemType Directory "$((Get-Location).Path)\temp\ue_shots\lock" -ErrorAction Stop | Out-Null; break } catch { $tries++; if ($tries -gt 240) { throw "lock timeout" }; Start-Sleep -Milliseconds 500 } }
 try {
   foreach ($c in ($cmds -split ';')) {
     $a = $c.Trim() -split '\s+', 2; if (-not $a[0]) { continue }
@@ -52,4 +52,4 @@ try {
     }
   }
   $fp=0; [Inp]::GetWindowThreadProcessId([Inp]::GetForegroundWindow(),[ref]$fp) | Out-Null; "foreground pid=$fp"
-} finally { foreach($k in 'ctrl','shift','alt'){ KU $k }; Remove-Item $env:TEMP\ue_shots\lock -Force -ErrorAction SilentlyContinue }
+} finally { foreach($k in 'ctrl','shift','alt'){ KU $k }; Remove-Item "$((Get-Location).Path)\temp\ue_shots\lock" -Force -ErrorAction SilentlyContinue }

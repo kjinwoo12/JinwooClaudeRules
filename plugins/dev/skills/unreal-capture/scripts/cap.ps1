@@ -1,6 +1,6 @@
 # usage: cap.ps1 name pid [-screen]
 # pid 의 보이는 창(본 창+메뉴 팝업)을 PrintWindow 로 그려 가상 화면(3840x1080) 캔버스에 합성 후
-# 두 번째 모니터 영역(x 1920..3839)만 잘라 $env:TEMP\ue_shots\raw\name.png 로 저장.
+# 두 번째 모니터 영역(x 1920..3839)만 잘라 temp\ue_shots\raw\name.png 로 저장.
 # -screen 이면 PrintWindow 대신 모니터 2 화면 영역을 그대로 복사한다.
 param([string]$name, [int]$procId, [switch]$screen)
 Add-Type -AssemblyName System.Drawing
@@ -20,8 +20,8 @@ public class Cap {
 }
 "@
 [Cap]::SetProcessDPIAware() | Out-Null
-New-Item -ItemType Directory -Force "$env:TEMP\ue_shots\raw" | Out-Null
-$outPath = "$env:TEMP\ue_shots\raw\$name.png"
+New-Item -ItemType Directory -Force "$((Get-Location).Path)\temp\ue_shots\raw" | Out-Null
+$outPath = "$((Get-Location).Path)\temp\ue_shots\raw\$name.png"
 if ($screen) {
   $b = New-Object System.Drawing.Bitmap 1920,1080
   $g = [System.Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(1920,0,0,0,$b.Size); $g.Dispose()

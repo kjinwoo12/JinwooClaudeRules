@@ -1,10 +1,10 @@
 """usage: crop.py src out x0 y0 x1 y1 [marks "x,y;x,y;..."] [grid]
-src: %TEMP%/ue_shots/raw/<src>.png, out: output path (.png optional), e.g. docs/unrealEngine/img/19-x. marks are in cropped coords (numbered in order).
-grid: write %TEMP%/ue_shots/raw/<name>_grid.png with 100px grid for locating marks."""
+src: temp/ue_shots/raw/<src>.png, out: output path (.png optional), e.g. docs/unrealEngine/img/19-x. marks are in cropped coords (numbered in order).
+grid: write temp/ue_shots/raw/<name>_grid.png with 100px grid for locating marks."""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 import os
-RAW = os.environ['TEMP'] + '/ue_shots/raw/'
+RAW = os.path.join(os.getcwd(), 'temp', 'ue_shots', 'raw') + '/'
 src, out = sys.argv[1], sys.argv[2]
 box = tuple(int(v) for v in sys.argv[3:7])
 rest = sys.argv[7:]

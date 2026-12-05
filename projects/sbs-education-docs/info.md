@@ -7,6 +7,7 @@
 - Commit checks: `.githooks/pre-commit` runs `.githooks/check-strikethrough.ps1` (no strikethrough in learning material, user 12/1; `-Fix` escapes range `~` as `~`) and `.githooks/check-lecture.ps1` (rewritten chapters: 0-5 problems with answers, older 25/10 splits still pass, no meta text, images exist). Every clone needs `git config core.hooksPath .githooks`; check it at session start.
 
 ## PC
+- Work files: everything made for a task (capture projects, practice projects, downloads, scratch) goes in `temp\` inside the repo folder (git-excluded via `.git/info/exclude`), never a drive-root folder (user 12/5 「다음에 뭐 만들면 여기경로에다 만들어 상위폴더 말고」, 「temp 폴더를 만들던 해라」; `hooks/check-work-path.js`).
 - Academy PC clone: the workspace folder's `SBSGameAcademy_EducationDocs/` (workspace CLAUDE.md 「This PC」).
 - Home PC (`F:\git\SBSGameAcademy_EducationDocs`): the rules repo is cloned inside it as `JinwooClaudeRules/` (git-excluded via `.git/info/exclude`), like ProjectGilOrganization, because `CLAUDE.local.md` imports from outside the folder were skipped (user 12/3 「여기 안으로 가져와 그럼」). `CLAUDE.local.md` imports `@JinwooClaudeRules/...`; `.claude/settings.local.json` wires that clone's `hooks/` and pulls it at SessionStart.
 
