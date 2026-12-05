@@ -56,4 +56,4 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 메뉴, 설정, 도구 같은 시스템 기능의 기획은 Drive 문서 없이 스레드에서 한다(새 Google 문서를 만들기 전에 묻는다) | `hooks/check-spec-doc.js` (브라우저 도구) | PC |
 | 기능 작업의 할 일 목록은 1단계 인터뷰를 빼지 않는다(feature-flow를 읽은 세션) | `hooks/check-feature-flow-plan.js` (update_plan, 테스트 `node hooks/check-feature-flow-plan.js --test`) | PC |
 | 완료 기준이 승인된 뒤에는 구현 계획 승인을 묻지 않고 결과 확인까지 진행한다 | `hooks/plan-approval-stop.js` (Stop, 테스트 `node hooks/plan-approval-stop.js --test`) | PC |
-| 추천안이 지금 상태 유지인 질문은 하지 않고 그대로 정한 뒤 알린다. 질문 카드에 가운뎃점을 쓰지 않는다 | `hooks/check-question.js` (AskUserQuestion, 테스트 `node hooks/check-question.js --test`) | PC |
+| 추천안이 지금 상태 유지인 질문은 하지 않고 그대로 정한 뒤 알린다. 질문 카드에 가운뎃점을 쓰지 않는다. 머지와 브랜치 정리는 묻지 않는다 | `hooks/check-question.js` (AskUserQuestion, wrap_up, 테스트 `node hooks/check-question.js --test`) | PC |
