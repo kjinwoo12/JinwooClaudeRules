@@ -2,7 +2,7 @@
 // Blocks a stop whose last message asks the user to log in (user 12/6 「너가 알아서 로그인해」).
 const fs = require('fs');
 
-const LOGIN_ASK = /로그인(해 주|해주|하시면|만 해|이 필요합니다|을 부탁)/;
+const LOGIN_ASK = /로그인(해 ?주(시|세)|하시면|만 해 ?주|이 필요합니다\. ?(Chrome|그 탭))/;
 
 function lastAssistantText(transcript) {
   const lines = transcript.split('\n');
@@ -27,6 +27,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check('Chrome에서 Mixamo에 로그인해 주시면 받아서 찍겠습니다.'));
   assert.ok(check('그 탭에서 로그인하시면 이어서 진행합니다.'));
   assert.equal(check('Mixamo에 직접 로그인해 Paladin을 받았습니다.'), null);
+  assert.equal(check('제 답변이 로그인을 부탁하면 답변을 끝내지 못하게 막습니다.'), null);
+  assert.ok(check('Chrome에서 mixamo.com에 로그인만 해 주세요.'));
   assert.equal(lastAssistantText([line('앞'), JSON.stringify({ type: 'user' }), line('뒤')].join('\n')), '뒤');
   console.log('ok');
   process.exit(0);
