@@ -16,6 +16,7 @@ Skills are files in this repo, not installed plugins: when a trigger fits, read 
 - About to say work is done, fixed, or passing, and before every commit and PR → [superpowers:verification-before-completion](../plugins/superpowers/skills/verification-before-completion/SKILL.md)
 - Unity code, scenes, prefabs, SO, tests, design numbers → [dev:unity-work](../plugins/dev/skills/unity-work/SKILL.md)
 - Any sound, texture, VFX, model, animation, or shader look needed, before making one → [dev:asset-sourcing](../plugins/dev/skills/asset-sourcing/SKILL.md)
+- Making or changing any VFX (ground marks, rings, dust, smoke, sparks, flashes), after asset-sourcing → [dev:vfx-work](../plugins/dev/skills/vfx-work/SKILL.md)
 - The user asks to make sound with AI (AudioGen) → [dev:audio-gen](../plugins/dev/skills/audio-gen/SKILL.md)
 - Unity repo changes this task didn't make, before checkout, branch, commit; after a Play check or build → [dev:unity-editor-noise](../plugins/dev/skills/unity-editor-noise/SKILL.md)
 - PC work in a worktree, or its branch merged → [dev:pc-worktree](../plugins/dev/skills/pc-worktree/SKILL.md)
