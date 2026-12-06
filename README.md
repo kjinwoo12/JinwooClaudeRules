@@ -28,6 +28,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 메인 폴더가 기본 브랜치에 있으면 풀 워크트리에서 브랜치를 만들지 않고 메인 폴더를 쓴다 | `hooks/block-worktree-churn.js` | PC |
 | 사용자에게 스레드에 한 줄을 적어 달라고 하지 않는다 | `hooks/block-asking.js` | 클라우드 |
 | 시킨 일, 머지, 찾은 버그 수정을 되묻지 않는다 | `hooks/block-asking.js` | 클라우드 |
+| 추천안이 있는 질문이나 결정 카드를 보내지 않는다 | `hooks/block-asking.js` | 클라우드 |
 | 했다고 말할 때 근거(링크, 경로, 인용)를 붙인다 | `hooks/block-asking.js` | 클라우드 |
 | 작업 중 진행 상황 메시지를 따로 보내지 않는다 | `hooks/block-asking.js` | 클라우드 |
 | Unity 코드에 숨은 참조, 로직 속 비주얼 타입을 넣지 않는다 | 팀 저장소 repo-lint.js 「저장소 규칙 검사」 (#310) | 팀 저장소 PR |
@@ -56,8 +57,8 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 교육 자료 작업 파일과 프로젝트는 저장소 폴더의 `temp\`에 만든다(드라이브 루트 `_` 폴더 금지) | `hooks/check-work-path.js` (Bash, PowerShell, Write, 테스트 `node hooks/check-work-path.js --test`) | PC |
 | 메뉴, 설정, 도구 같은 시스템 기능의 기획은 Drive 문서 없이 스레드에서 한다(새 Google 문서를 만들기 전에 묻는다) | `hooks/check-spec-doc.js` (브라우저 도구) | PC |
 | 기능 작업의 할 일 목록은 1단계 인터뷰를 빼지 않는다(feature-flow를 읽은 세션) | `hooks/check-feature-flow-plan.js` (update_plan, 테스트 `node hooks/check-feature-flow-plan.js --test`) | PC |
-| 완료 기준이 승인된 뒤에는 구현 계획 승인을 묻지 않고 결과 확인까지 진행한다 | `hooks/plan-approval-stop.js` (Stop, 테스트 `node hooks/plan-approval-stop.js --test`) | PC |
+| 완료 기준이 승인된 뒤에는 구현 계획 승인을 묻지 않고 결과 확인까지 진행한다. 추천안을 붙인 질문으로 멈추지 않는다 | `hooks/plan-approval-stop.js` (Stop, 테스트 `node hooks/plan-approval-stop.js --test`) | PC |
 | 로그인이 필요한 사이트는 사용자에게 맡기지 않고 Chrome에서 Google 계정으로 직접 로그인한다 | `hooks/login-ask-stop.js` (Stop, 테스트 `node hooks/login-ask-stop.js --test`) | PC |
 | 어렵다, 안 된다고 끝내지 않고 방법을 찾아 해 본다. 막히면 해 본 방법과 결과를 적는다 | `hooks/hard-claim-stop.js` (Stop, 테스트 `node hooks/hard-claim-stop.js --test`) | PC |
 | 참고 영상이나 이미지와 닮았다고 보고할 때는 같은 구도의 나란히 비교 이미지를 붙인다 | `hooks/reference-match-stop.js` (Stop, 테스트 `node hooks/reference-match-stop.js --test`) | PC |
-| 추천안이 지금 상태 유지인 질문은 하지 않고 그대로 정한 뒤 알린다. 질문 카드에 가운뎃점을 쓰지 않는다. 머지와 브랜치 정리는 묻지 않는다 | `hooks/check-question.js` (AskUserQuestion, wrap_up, 테스트 `node hooks/check-question.js --test`) | PC |
+| 추천안이 있는 질문은 하지 않고 추천안대로 끝까지 만든 뒤 보고한다. 질문 카드에 가운뎃점을 쓰지 않는다. 머지와 브랜치 정리는 묻지 않는다 | `hooks/check-question.js` (AskUserQuestion, wrap_up, 테스트 `node hooks/check-question.js --test`) | PC |

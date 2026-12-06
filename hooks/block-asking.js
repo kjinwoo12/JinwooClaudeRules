@@ -1,8 +1,9 @@
-// PreToolUse hook (cloud, mcp__hearthbot__post_message|request_decision): deny asking about what the rules already decide, asking the user to type a line, done-claims without evidence, mid-work progress posts, and Writing-rule breaks (middle dot, commit hash, bare issue number, long list).
+// PreToolUse hook (cloud, mcp__hearthbot__post_message|request_decision): deny asking about what the rules already decide or what already has a recommended pick, asking the user to type a line, done-claims without evidence, mid-work progress posts, and Writing-rule breaks (middle dot, commit hash, bare issue number, long list).
 const ASK = /(할까요|드릴까요|하실래요|원하시면|괜찮을까요|어떨까요|될까요)/;
 const DECIDED = /(머지|고칠|수정할|버그)/;
 const DONE = /(완료|했습니다|고쳤습니다|끝났습니다|열었습니다|닫았습니다|옮겼습니다|확인했습니다)/;
 const DESIGN_CHOICE = /(기획|수치|범위)/;
+const RECOMMENDED = /\(추천\)|\(Recommended\)|추천(합니다|드립니다|은|안은)/i;
 const ASK_FOR_LINE = /한\s?줄[^\n]{0,20}(적어|써|남겨|입력|보내)/;
 const PROGRESS = /(시작하겠습니다|시작합니다|진행하겠습니다|진행 중입니다|돌리는 중|기다리는 중|통과하면 머지|후 머지하겠습니다|정리하겠습니다|이어서 하겠습니다)/;
 const COMMIT_HASH = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/;
@@ -27,6 +28,9 @@ process.stdin.on('end', () => {
   const text = raw.replace(/「[^」]*」/g, '');
   if (DECIDED.test(text) && !DESIGN_CHOICE.test(text) && (tool.endsWith('request_decision') || ASK.test(text))) {
     deny('머지와 찾은 버그 수정은 묻지 않는다: 머지는 project info의 셀프 머지 규칙대로 하고, 버그는 바로 고친 뒤 고친 것을 보고한다. 수정이 기획 수치나 범위를 바꿀 때만 카드에 그 이유를 적어 묻는다.');
+  }
+  if (RECOMMENDED.test(raw) && (tool.endsWith('request_decision') || ASK.test(text))) {
+    deny('추천안이 있는 질문은 하지 않는다: 추천안으로 정하고 끝까지 만든 뒤, 고른 것과 이유를 결과 보고(PR이면 「기획 확인 필요」)에 한 줄로 적는다(user 12/6 「추천이면 추천대로 알아서 끝까지 만들면 안되냐」).');
   }
   if (ASK_FOR_LINE.test(text)) {
     deny('사용자에게 스레드에 한 줄을 적어 달라고 하지 않는다: 워크트리가 막히면 메인 폴더에서 기본 브랜치 기준 새 브랜치로 계속하고, 다른 막힘은 general.md 「Blocked」 순서대로 다른 길을 먼저 시도한다.');

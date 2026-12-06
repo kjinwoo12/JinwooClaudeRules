@@ -1,5 +1,4 @@
-// PreToolUse hook (PC, AskUserQuestion and wrap_up's ask): no question whose recommended option is "keep what exists now", no middle dots in the card, and never ask about merging or branch cleanup.
-const KEEP = /유지|그대로|지금대로|현행/;
+// PreToolUse hook (PC, AskUserQuestion and wrap_up's ask): no question that already carries a recommended pick, no middle dots in the card, and never ask about merging or branch cleanup.
 const RECOMMENDED = /\(Recommended\)|추천/i;
 const MIDDLE_DOT = /[·ㆍ・]/;
 const MERGE_ASK = /머지|병합|브랜치 정리|merge/i;
@@ -14,9 +13,8 @@ function check(questions) {
     if (texts.some(t => MIDDLE_DOT.test(t ?? ''))) {
       return '가운뎃점을 쓰지 않는다(쉼표나 「와」로 쓴다).';
     }
-    const kept = (q.options ?? []).find(o => RECOMMENDED.test(o.label ?? '') && KEEP.test(o.label ?? ''));
-    if (kept) {
-      return '추천안이 지금 상태 유지인 질문은 하지 않는다. 요청이 바꾸라고 하지 않은 것은 그대로 둔다고 정하고, 가정을 한 줄로 알린 뒤 진행한다(user 11/30 「현재 조작 방식을 설정에서 자유롭게 선택할 수 있게 만드는게 이 이슈의 내용이야」).';
+    if (texts.some(t => RECOMMENDED.test(t ?? ''))) {
+      return '추천안이 있는 질문은 하지 않는다: 추천안으로 정하고 끝까지 만든 뒤, 고른 것과 이유를 결과 보고(PR이면 「기획 확인 필요」)에 한 줄로 적는다(user 12/6 「추천이면 추천대로 알아서 끝까지 만들면 안되냐」).';
     }
   }
   return null;
@@ -32,7 +30,8 @@ if (process.argv[2] === '--test') {
   const card = (label, extra = {}) => [{ question: '마우스 이동 방식의 키를 어떻게 할까요?', options: [{ label, description: '우클릭 이동' }, { label: '좌클릭 이동', description: '평타 키를 새로 정한다' }], ...extra }];
   assert.ok(check(card('지금 키 유지 (Recommended)')));
   assert.ok(check(card('그대로 둔다 (추천)')));
-  assert.equal(check(card('설정 창에 넣는다 (Recommended)')), null);
+  assert.ok(check(card('설정 창에 넣는다 (Recommended)')));
+  assert.ok(check(card('설정 창', { question: '추천은 A인데 어떻게 할까요?' })));
   assert.equal(check(card('지금 키 유지')), null);
   assert.ok(check(card('설정 창', { question: '기술은 Shift·E·Q로 할까요?' })));
   assert.equal(check(undefined), null);
