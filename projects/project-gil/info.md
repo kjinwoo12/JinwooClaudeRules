@@ -18,6 +18,7 @@
 
 ## PC
 - Work folder: F:\git\ProjectGilOrganization (also for non-Unity work). Unity repo: F:\git\ProjectGilOrganization\ProjectGilRpgClient.
+- Scratch (scripts, renders, captures, backups): `F:\git\ProjectGilOrganization\temp`, never AppData (system temp, session scratchpad) (user 12/7 「appdata 는 왠만하면 쓰지마」; `hooks/check-work-path.js`).
 - Builds: player builds and release zips go in `F:\git\ProjectGilOrganization\Builds` (`Gil-v<x.y.z>` folder, `Gil-v<x.y.z>-win64.zip`), never `F:\Builds` (user 11/28 「다음부턴 거기 말고 F:\git\ProjectGilOrganization\Builds 에 올리도록 해」; `hooks/check-build-path.js`).
 - Worktree pool: `F:\git\ProjectGilOrganization\ProjectGilRpgClient-wt1`, `-wt2`, `-wt3`; with the main folder, up to 4 jobs at once.
 - AudioGen folder (audio-gen): F:\git\audiocraft.
