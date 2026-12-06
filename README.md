@@ -61,4 +61,4 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 로그인이 필요한 사이트는 사용자에게 맡기지 않고 Chrome에서 Google 계정으로 직접 로그인한다 | `hooks/login-ask-stop.js` (Stop, 테스트 `node hooks/login-ask-stop.js --test`) | PC |
 | 어렵다, 안 된다고 끝내지 않고 방법을 찾아 해 본다. 막히면 해 본 방법과 결과를 적는다 | `hooks/hard-claim-stop.js` (Stop, 테스트 `node hooks/hard-claim-stop.js --test`) | PC |
 | 참고 영상이나 이미지와 닮았다고 보고할 때는 같은 구도의 나란히 비교 이미지를 붙인다 | `hooks/reference-match-stop.js` (Stop, 테스트 `node hooks/reference-match-stop.js --test`) | PC |
-| 추천안이 있는 질문은 하지 않고 추천안대로 끝까지 만든 뒤 보고한다. 질문 카드에 가운뎃점을 쓰지 않는다. 머지와 브랜치 정리는 묻지 않는다 | `hooks/check-question.js` (AskUserQuestion, wrap_up, 테스트 `node hooks/check-question.js --test`) | PC |
+| 추천안이 있는 질문은 하지 않고 추천안대로 끝까지 만든 뒤 보고한다(feature-flow 1단계 인터뷰 카드, `metadata.source` `interview`는 예외). 질문 카드에 가운뎃점을 쓰지 않는다. 머지와 브랜치 정리는 묻지 않는다 | `hooks/check-question.js` (AskUserQuestion, wrap_up, 테스트 `node hooks/check-question.js --test`) | PC |
