@@ -9,7 +9,8 @@ description: "Before making or adding any sound, texture, VFX, model, animation,
 
 ## Find first
 - Any sound, texture, VFX, model, animation, or shader look: search existing assets before making one (Asset Store, Fab, Kenney, OpenGameArt, freesound, other sites). Make your own only when nothing fits, at shipping quality, never a test pattern.
-- License: only what may sit in the team repo and ship (CC0, or a license that allows team use). No paid or redistribution-restricted originals, no video-site rips, no AI generators.
+- License: only what may sit in the team repo and ship (CC0, or a license that allows team use). No paid or redistribution-restricted originals, no video-site rips, no AI generators except the local image models in project info.
+- VFX textures (flipbooks, rings, flashes, cracks, smoke): make them with the local image models in project info instead of searching first; particles, trails, and motion stay in code (user 12/6 「우리 프로젝트에 이 방식 적용해보자」).
 - Several sounds or effects needed: list them first (one row each in the art sheet, project info), then find candidates per row.
 
 ## Report candidates

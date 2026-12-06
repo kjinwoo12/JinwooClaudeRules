@@ -20,6 +20,7 @@
 - Builds: player builds and release zips go in `F:\git\ProjectGilOrganization\Builds` (`Gil-v<x.y.z>` folder, `Gil-v<x.y.z>-win64.zip`), never `F:\Builds` (user 11/28 「다음부턴 거기 말고 F:\git\ProjectGilOrganization\Builds 에 올리도록 해」; `hooks/check-build-path.js`).
 - Worktree pool: `F:\git\ProjectGilOrganization\ProjectGilRpgClient-wt1`, `-wt2`, `-wt3`; with the main folder, up to 4 jobs at once.
 - AudioGen folder (audio-gen): F:\git\audiocraft.
+- Local image models folder: F:\git\image-gen (own `.venv`, `model/Z-Image-Turbo` and `model/FLUX.2-klein-4B`, both Apache 2.0; `gen.py <z|k> <list.json> <out dir> [variants]`, `fx.py` turns a black-background image into an additive or alpha texture, `atlas.py` packs 2x2). Z-Image for painterly texture (fire, smoke, flash), klein for exact shapes (rings, arcs, cracks) and editing from a reference frame. Art style reference: https://project-gil.com/ illustrations. Chosen 12/6 for #530.
 - Stable Audio Open 1.0 folder: F:\git\stable-audio (own `.venv`, weights in `model/`, `gen.py <list.json> <out dir> [variants]`, 44.1 kHz stereo). Chosen over AudioGen 11/27 (user: 「음질 퀄리티가 너무 낮은데」).
 - Not this project, never touch unless the user names it: F:\git\GilSample (personal portfolio). Scene names in asks (e.g. 쇼케이스) mean the team repo's scenes.
 - Permissions: `F:\git\ProjectGilOrganization\.claude\settings.local.json` and `ProjectGilRpgClient\.claude\settings.local.json` allow all git and gh, no deny. Allow rules do not stop the auto-mode classifier.
