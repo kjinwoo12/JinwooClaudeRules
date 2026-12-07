@@ -32,5 +32,5 @@ Readers have almost no programming background and learn the chapters in order. E
 ## Writing
 - No meta text: no "이 장에서는 ~을 배웁니다", "앞에서 본 것처럼", "다음 장에서 자세히" (except the one-line forward pointer above), notes to the instructor, or remarks about the document itself.
 - 합니다체, short sentences, terms in bold at first use with a one-line definition.
-- Chapter skeleton: `# Chapter NN 제목`, `## 학습 목표`, `## 본문` with `### NN-1 ...` sections, `## 연습문제` (`### 1. ...`), then `---` and a link to the course README.
+- Chapter skeleton: `# Chapter NN 제목`, `## 학습 목표`, `## 본문` with `### NN-1 ...` sections, `## 연습문제` (`### 1. ...`), then `---`, a nav line in README order (`[<< 이전 문서](./prev.md) / [다음 문서 >>](./next.md)`, `...` for a missing side), a blank line, and `[상위 문서로 돌아가기](./README.md)` (user 12/7; `.githooks/check-lecture.ps1` checks it).
 - After writing, run the repo checks (strikethrough check and `.githooks/check-lecture.ps1` on the changed chapters) and fix every failure.
