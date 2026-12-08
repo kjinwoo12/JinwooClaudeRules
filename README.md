@@ -53,6 +53,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 답장에 커밋 해시, 링크 없는 이슈 번호, 4줄 넘는 목록을 쓰지 않는다 | `hooks/block-asking.js` | 클라우드 |
 | PR을 만들면 담당자, 마일스톤, 라벨, pr-issue-sync, 머지하면 branch-cleanup, pr-issue-sync를 한다 | `hooks/after-pr.js` (PostToolUse) | 클라우드, PC |
 | 머지한 PR의 마무리(이슈 닫힘과 Done, Refs 코멘트, 워크트리 반납, 로컬과 fork 브랜치 삭제, 메인 폴더 갱신)를 끝내기 전에는 세션을 멈추지 않는다(최대 3번 막음) | `hooks/merge-done-stop.js` (Stop, 테스트 `node --test hooks/tests/merge-done-stop.test.js`) | PC |
+| 교육 문서 레포에서 이 세션(서브에이전트 포함)이 고친 장 문서의 덱(`temp/pedagogy-audit/jobs.tsv`)을 update_presentation으로 고치지 않았고 최종 답에 「덱에 해당 내용 없음」도 없으면 세션을 멈추지 않는다(최대 3번 막음) | `hooks/deck-sync-stop.js` (Stop, 테스트 `node hooks/deck-sync-stop.js --test`) | PC |
 | PC 작업을 끝내기 전에 작업 폴더 최상위 임시 파일과 저장소의 `Assets/Screenshots`(MCP 캡처)를 정리한다(요청받은 문서는 남긴다) | `hooks/pc-scratch-stop.js` (Stop) | PC |
 | Unity MCP 스크린샷은 저장소에 두지 않고 `temp/screenshots/<저장소>`로 옮긴다 | `hooks/move-unity-screenshots.js` (PostToolUse) | PC |
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
