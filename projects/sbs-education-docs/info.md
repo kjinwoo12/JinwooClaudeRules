@@ -11,9 +11,6 @@
 - Academy PC clone: the workspace folder's `SBSGameAcademy_EducationDocs/` (workspace CLAUDE.md 「This PC」).
 - Home PC (`F:\git\SBSGameAcademy_EducationDocs`): the rules repo is cloned inside it as `JinwooClaudeRules/` (git-excluded via `.git/info/exclude`), like ProjectGilOrganization, because `CLAUDE.local.md` imports from outside the folder were skipped (user 12/3 「여기 안으로 가져와 그럼」). `CLAUDE.local.md` imports `@JinwooClaudeRules/...`; `.claude/settings.local.json` wires that clone's `hooks/` and pulls it at SessionStart.
 
-## Unreal chapters: open items (from the 12-05 capture notes)
-- 22, 23, 28: body still says `콘텐츠/ThirdPerson/Input/Actions` and `ThirdPersonMap`; 5.8 template uses `/Game/Input` and `Lvl_ThirdPerson`.
-- 20, 26: 「모든 클래스를 펼쳐」 wording; in 5.8 the class wizard has a 「모든 클래스」 tab.
-- Untracked `docs/unrealEngine/img/23-show-collision.png`, `30-checker-pattern-graph.png`, `30-vertical-band-graph.png` came from an aborted parallel capture: check at full size in that chapter before using.
-- Capture method: dev:unreal-capture. Remaining figures: `grep -c '그림 필요' docs/unrealEngine/*.md`.
+## Unreal chapters
+- Capture method: dev:unreal-capture. Remaining figures: `grep -c '그림 필요' docs/*/*.md`.
 
