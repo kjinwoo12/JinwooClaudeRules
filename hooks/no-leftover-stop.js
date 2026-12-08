@@ -1,8 +1,8 @@
-// PC Stop hook: a final reply must not hand leftover work to the user or a later turn.
+// PC Stop and SubagentStop hook: a final reply or subagent report must not hand leftover work to the user, the parent, or a later turn.
 // Blocks a stop whose last message lists work left undone instead of doing it (user 12/8 「일 남겨두는 일이 너무 빈번한데 남은 일이 있으면 끝내라고」).
 const fs = require('fs');
 
-const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제))/;
+const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제)|(하지|보지|확인하지|돌리지) 않았|(did not|didn't) (re-?render|render|check|run|view|fix|add|do)|not done|left (it|this|that|these|them) (alone|as is))/i;
 const NONE_LEFT = /남은 (일|것|작업|항목)(은|이)? (없|모두 끝)/;
 
 function lastAssistantText(transcript) {
@@ -11,7 +11,8 @@ function lastAssistantText(transcript) {
     let entry;
     try { entry = JSON.parse(lines[i]); } catch { continue; }
     if (entry?.type !== 'assistant') continue;
-    const text = (entry.message?.content ?? []).filter(c => c?.type === 'text').map(c => c.text).join('\n');
+    const text = (entry.message?.content ?? []).map(c =>
+      c?.type === 'text' ? c.text : c?.type === 'tool_use' && /handback/i.test(c.name) ? JSON.stringify(c.input) : '').filter(Boolean).join('\n');
     if (text) return text;
   }
   return '';
@@ -32,6 +33,11 @@ if (process.argv[2] === '--test') {
   assert.ok(check('렌더 결과를 한 번 확인해 주세요.'));
   assert.ok(check('원하시면 나머지 장도 고칠게요.'));
   assert.ok(check('그림 두 장은 추후 넣겠습니다.'));
+  assert.ok(check('I did not re-render the whole deck after the edits.'));
+  assert.ok(check('I left this alone because the task was a render check.'));
+  assert.ok(check('나머지 슬라이드는 다시 보지 않았음.'));
+  assert.equal(check('No changes needed. I rendered all 31 slides.'), null);
+  assert.equal(lastAssistantText(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'SubagentHandback', input: { report: 'not done' } }] } })), '{"report":"not done"}');
   assert.equal(check('모든 덱을 고치고 렌더로 확인했어요. 남은 일은 없어요.'), null);
   assert.equal(check('DB 01장 정답 코드를 고치고 푸시했어요.'), null);
   assert.equal(lastAssistantText([line('앞'), JSON.stringify({ type: 'user' }), line('뒤')].join('\n')), '뒤');
@@ -45,7 +51,7 @@ process.stdin.on('end', () => {
   const data = JSON.parse(input);
   if (data.stop_hook_active) return;
   let transcript = '';
-  try { transcript = fs.readFileSync(data.transcript_path, 'utf8'); } catch {}
+  try { transcript = fs.readFileSync(data.agent_transcript_path || data.transcript_path, 'utf8'); } catch {}
   const reason = check(lastAssistantText(transcript));
   if (reason) console.log(JSON.stringify({ decision: 'block', reason }));
 });
