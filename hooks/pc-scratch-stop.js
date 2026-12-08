@@ -18,6 +18,11 @@ process.stdin.on('end', () => {
     .filter(entry => !(entry.isDirectory() && fs.existsSync(path.join(ROOT, entry.name, '.git'))))
     .filter(entry => fs.statSync(path.join(ROOT, entry.name)).mtimeMs > start)
     .map(entry => entry.name);
+  // Unity MCP saves captures under a repo's Assets/Screenshots (gitignored): scratch whatever session made it.
+  for (const entry of fs.readdirSync(ROOT, { withFileTypes: true })) {
+    const shots = path.join(entry.name, 'Assets', 'Screenshots');
+    if (entry.isDirectory() && fs.existsSync(path.join(ROOT, shots))) left.push(shots);
+  }
   if (!left.length) return;
   fs.writeFileSync(marker, '');
   console.log(JSON.stringify({ decision: 'block', reason: `작업 폴더 최상위에 이 세션이 만든 것: ${left.join(', ')}. pc-scratch-cleanup대로 정리하고 끝낸다.` }));
