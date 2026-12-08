@@ -23,6 +23,7 @@ Readers have almost no programming background and learn the chapters in order. E
 
 ## Tools and screenshots
 - Every tool operation (install, new project, add file, project settings, run) gets numbered steps with the exact menu path and a screenshot per step in `docs/<course>/img/` (`![설명](./img/NN-what.png)`). Reuse screenshots from the course's legacy slides when they exist.
+- A screenshot not captured yet goes in as `![what the figure shows]()` with an empty path, never an HTML comment that GitHub hides (user 12/8 「주석만 달지말고 ![어떤그림인지설명]() 이미지 달아놔」).
 - Cover the errors and warnings the tool will actually show at that point (for example Visual Studio C4996 for `scanf`, C4700 for an uninitialized variable) with both the cause and every fix the learner may need (project setting and code).
 
 ## Practice problems
