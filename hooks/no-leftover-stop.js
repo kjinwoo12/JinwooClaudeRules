@@ -20,7 +20,7 @@ function lastAssistantText(transcript) {
 }
 
 function check(text) {
-  const rest = text.replace(new RegExp(NONE_LEFT.source, 'g'), '');
+  const rest = text.replace(/「[^」]*」/g, '').replace(new RegExp(NONE_LEFT.source, 'g'), '');
   const hit = rest.match(LEFTOVER);
   if (!hit) return null;
   return `최종 답에 남은 일(「${hit[0]}」)이 있다. 보고로 넘기지 말고 지금 끝까지 처리한 뒤 다시 보고한다. 사용자만 정할 수 있는 결정이면 결정 카드로 묻는다(user 12/8 「남은 일이 있으면 끝내라고」).`;
@@ -45,6 +45,7 @@ if (process.argv[2] === '--test') {
   assert.ok(check('"언리얼도 시작해"라고 한 번만 보내 주시면 바로 띄우겠습니다.'));
   assert.ok(check('어느 파일을 보셨는지 알려 주시면 확인하겠습니다.'));
   assert.ok(check('이 수정 뒤에는 다시 렌더링하지 않았고 치환만 확인했습니다.'));
+  assert.equal(check('「보내 주시면」 같은 말로 끝나면 막는 검사를 넣었습니다.'), null);
   assert.equal(check('넘치지 않았고 잘리지 않았습니다.'), null);
   assert.equal(check('No changes needed. I rendered all 31 slides.'), null);
   assert.equal(lastAssistantText(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'SubagentHandback', input: { report: 'not done' } }] } })), '{"report":"not done"}');
