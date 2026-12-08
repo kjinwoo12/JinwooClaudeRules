@@ -2,7 +2,7 @@
 // Blocks a stop whose last message lists work left undone instead of doing it (user 12/8 「일 남겨두는 일이 너무 빈번한데 남은 일이 있으면 끝내라고」).
 const fs = require('fs');
 
-const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제)|(하지|보지|확인하지|돌리지) 않았|(did not|didn't) (re-?render|render|check|run|view|fix|add|do)|not done|left (it|this|that|these|them) (alone|as is))/i;
+const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제)|(하|보|확인하|돌리|고치|옮기|넣|건드리|대조하|만들|렌더링해 보|렌더해 보)지(는|도)? (않았|못했)|이 순서는 고치지|(did not|didn't) (re-?render|render|re-?view|re-?check|check|run|view|look|fix|add|do)|not done|left (it|this|that|these|them) (alone|as is))/i;
 const NONE_LEFT = /남은 (일|것|작업|항목)(은|이)? (없|모두 끝)/;
 
 function lastAssistantText(transcript) {
@@ -36,6 +36,12 @@ if (process.argv[2] === '--test') {
   assert.ok(check('I did not re-render the whole deck after the edits.'));
   assert.ok(check('I left this alone because the task was a render check.'));
   assert.ok(check('나머지 슬라이드는 다시 보지 않았음.'));
+  assert.ok(check('시트 이미지를 다시 만들어 눈으로 보지는 않았다.'));
+  assert.ok(check('작아서 세부까지는 보지 못했습니다.'));
+  assert.ok(check('이 둘은 고치지 않았습니다.'));
+  assert.ok(check('수정 후 덱 전체를 한 번에 다시 렌더링해 보지는 않았습니다.'));
+  assert.ok(check('I did not re-view slides 1-45.'));
+  assert.equal(check('넘치지 않았고 잘리지 않았습니다.'), null);
   assert.equal(check('No changes needed. I rendered all 31 slides.'), null);
   assert.equal(lastAssistantText(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'SubagentHandback', input: { report: 'not done' } }] } })), '{"report":"not done"}');
   assert.equal(check('모든 덱을 고치고 렌더로 확인했어요. 남은 일은 없어요.'), null);
