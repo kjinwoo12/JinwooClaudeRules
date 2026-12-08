@@ -63,5 +63,6 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 로그인이 필요한 사이트는 사용자에게 맡기지 않고 Chrome에서 Google 계정으로 직접 로그인한다 | `hooks/login-ask-stop.js` (Stop, 테스트 `node hooks/login-ask-stop.js --test`) | PC |
 | 어렵다, 안 된다고 끝내지 않고 방법을 찾아 해 본다. 막히면 해 본 방법과 결과를 적는다 | `hooks/hard-claim-stop.js` (Stop, 테스트 `node hooks/hard-claim-stop.js --test`) | PC |
 | 최종 답에 남은 일, 확인 요청, 「원하시면」, 「추후」를 남기지 않고 지금 끝까지 처리한다. 사용자만 정할 결정은 결정 카드로 묻는다 | `hooks/no-leftover-stop.js` (Stop과 SubagentStop, 서브에이전트 보고도 검사, 테스트 `node hooks/no-leftover-stop.js --test`) | PC |
+| 강의 덱은 이미 있으면 `update_presentation`으로 그 덱을 고치고, 새 파일로 다시 빌드해 올리지 않는다. 새 덱은 `search_files`로 찾아 없을 때만 올린다 | `hooks/block-new-deck.js` (Drive create_file, 테스트 `node hooks/block-new-deck.js --test`) | PC |
 | 참고 영상이나 이미지와 닮았다고 보고할 때는 같은 구도의 나란히 비교 이미지를 붙인다 | `hooks/reference-match-stop.js` (Stop, 테스트 `node hooks/reference-match-stop.js --test`) | PC |
 | 추천안이 있는 질문은 하지 않고 추천안대로 끝까지 만든 뒤 보고한다(feature-flow 1단계 인터뷰 카드, `metadata.source` `interview`는 예외). 질문 카드에 가운뎃점을 쓰지 않는다. 머지와 브랜치 정리는 묻지 않는다 | `hooks/check-question.js` (AskUserQuestion, wrap_up, 테스트 `node hooks/check-question.js --test`) | PC |
