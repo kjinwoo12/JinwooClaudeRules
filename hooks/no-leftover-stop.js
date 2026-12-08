@@ -1,8 +1,9 @@
 // PC Stop and SubagentStop hook: a final reply or subagent report must not hand leftover work to the user, the parent, or a later turn.
-// Blocks a stop whose last message lists work left undone instead of doing it (user 12/8 「일 남겨두는 일이 너무 빈번한데 남은 일이 있으면 끝내라고」).
+// Blocks a stop whose last message lists work left undone instead of doing it (user 12/8 「일 남겨두는 일이 너무 빈번한데 남은 일이 있으면 끝내라고」),
+// or that ends by asking the user to send another message before work goes on (user 12/8 「중간에 멈추고 그지랄하지 말라고 했지」).
 const fs = require('fs');
 
-const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제)|(하|보|확인하|돌리|고치|옮기|넣|건드리|대조하|만들|렌더링하|렌더하|렌더링해 보|렌더해 보)지(는|도)? (않았|못했)|이 순서는 고치지|(did not|didn't) (re-?render|render|re-?view|re-?check|check|run|view|look|fix|add|do)|not done|left (it|this|that|these|them) (alone|as is))/i;
+const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|(보내|말씀해|알려|요청해|입력해) ?주시면|다시 (요청|보내)해? ?주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제)|(하|보|확인하|돌리|고치|옮기|넣|건드리|대조하|만들|렌더링하|렌더하|렌더링해 보|렌더해 보)지(는|도)? (않았|못했)|이 순서는 고치지|(did not|didn't) (re-?render|render|re-?view|re-?check|check|run|view|look|fix|add|do)|not done|left (it|this|that|these|them) (alone|as is))/i;
 const NONE_LEFT = /남은 (일|것|작업|항목)(은|이)? (없|모두 끝)/;
 
 function lastAssistantText(transcript) {
@@ -41,6 +42,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check('이 둘은 고치지 않았습니다.'));
   assert.ok(check('수정 후 덱 전체를 한 번에 다시 렌더링해 보지는 않았습니다.'));
   assert.ok(check('I did not re-view slides 1-45.'));
+  assert.ok(check('"언리얼도 시작해"라고 한 번만 보내 주시면 바로 띄우겠습니다.'));
+  assert.ok(check('어느 파일을 보셨는지 알려 주시면 확인하겠습니다.'));
   assert.ok(check('이 수정 뒤에는 다시 렌더링하지 않았고 치환만 확인했습니다.'));
   assert.equal(check('넘치지 않았고 잘리지 않았습니다.'), null);
   assert.equal(check('No changes needed. I rendered all 31 slides.'), null);
