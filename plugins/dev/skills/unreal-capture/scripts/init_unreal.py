@@ -22,4 +22,6 @@ def _tick(dt):
         os.replace(out + '.tmp', out)
 
 
-unreal.register_slate_post_tick_callback(_tick)
+# A -game process (e.g. a separate-process PIE window) must not take the editor's commands.
+if ' -game' not in ' ' + unreal.SystemLibrary.get_command_line().lower():
+    unreal.register_slate_post_tick_callback(_tick)
