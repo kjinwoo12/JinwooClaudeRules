@@ -20,6 +20,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 |---|---|---|
 | 보드 카드를 총괄 확인으로 옮기지 않는다 | `hooks/block-signoff-status.js` | PC |
 | 사용자 화면에 창을 띄우지 않는다(Unity, Blender, Chrome, Start-Process). 화면 밖 촬영 모드(`LANTERN_SHOT_OFFSCREEN=1`) Unity 에디터는 허용. Unity 실행은 `Unity.exe`, `Unity Hub.exe`, `-projectPath`로만 판단(경로의 `Unity` 폴더는 아님) | `hooks/block-visible-windows.js` (테스트 `node --test hooks/tests/block-visible-windows.test.js`) | PC |
+| 크래시 리포트 창(UnityBugReporter, Unreal CrashReportClient)이 뜨면 바로 닫는다 | `hooks/close-crash-reports.js` (명령 실행 뒤와 Stop에서 종료, 테스트 `node --test hooks/tests/close-crash-reports.test.js`) | PC |
 | 데스크톱 앱은 agent-desktop으로 다루고, computer use는 사용자가 허락할 때만 쓴다 | `hooks/block-computer-use.js` (묻기, 테스트 `node hooks/block-computer-use.js --test`) | PC |
 | 장 문서 여러 개를 스레드가 하나씩 고치지 않고 장마다 서브에이전트를 띄운다(dev:doc-fanout) | `hooks/block-serial-chapter-edits.js` (막기, 테스트 `node hooks/block-serial-chapter-edits.js --test`) | PC |
 | Slides에 ┌─┐ 같은 글자로 그림을 그리지 않고 도형과 선으로 그린다 | `hooks/block-slides-box-art.js` (막기, 테스트 `node hooks/block-slides-box-art.js --test`) | PC |
