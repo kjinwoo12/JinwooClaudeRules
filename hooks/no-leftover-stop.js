@@ -1,0 +1,51 @@
+// PC Stop hook: a final reply must not hand leftover work to the user or a later turn.
+// Blocks a stop whose last message lists work left undone instead of doing it (user 12/8 「일 남겨두는 일이 너무 빈번한데 남은 일이 있으면 끝내라고」).
+const fs = require('fs');
+
+const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제))/;
+const NONE_LEFT = /남은 (일|것|작업|항목)(은|이)? (없|모두 끝)/;
+
+function lastAssistantText(transcript) {
+  const lines = transcript.split('\n');
+  for (let i = lines.length - 1; i >= 0; i--) {
+    let entry;
+    try { entry = JSON.parse(lines[i]); } catch { continue; }
+    if (entry?.type !== 'assistant') continue;
+    const text = (entry.message?.content ?? []).filter(c => c?.type === 'text').map(c => c.text).join('\n');
+    if (text) return text;
+  }
+  return '';
+}
+
+function check(text) {
+  const rest = text.replace(new RegExp(NONE_LEFT.source, 'g'), '');
+  const hit = rest.match(LEFTOVER);
+  if (!hit) return null;
+  return `최종 답에 남은 일(「${hit[0]}」)이 있다. 보고로 넘기지 말고 지금 끝까지 처리한 뒤 다시 보고한다. 사용자만 정할 수 있는 결정이면 결정 카드로 묻는다(user 12/8 「남은 일이 있으면 끝내라고」).`;
+}
+
+if (process.argv[2] === '--test') {
+  const assert = require('assert');
+  const line = text => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text }] } });
+  assert.ok(check('덱은 고쳤어요. 남은 일: 3장 슬라이드 정리.'));
+  assert.ok(check('넘치는 내용은 넣지 않았습니다.'));
+  assert.ok(check('렌더 결과를 한 번 확인해 주세요.'));
+  assert.ok(check('원하시면 나머지 장도 고칠게요.'));
+  assert.ok(check('그림 두 장은 추후 넣겠습니다.'));
+  assert.equal(check('모든 덱을 고치고 렌더로 확인했어요. 남은 일은 없어요.'), null);
+  assert.equal(check('DB 01장 정답 코드를 고치고 푸시했어요.'), null);
+  assert.equal(lastAssistantText([line('앞'), JSON.stringify({ type: 'user' }), line('뒤')].join('\n')), '뒤');
+  console.log('ok');
+  process.exit(0);
+}
+
+let input = '';
+process.stdin.on('data', chunk => { input += chunk; });
+process.stdin.on('end', () => {
+  const data = JSON.parse(input);
+  if (data.stop_hook_active) return;
+  let transcript = '';
+  try { transcript = fs.readFileSync(data.transcript_path, 'utf8'); } catch {}
+  const reason = check(lastAssistantText(transcript));
+  if (reason) console.log(JSON.stringify({ decision: 'block', reason }));
+});
