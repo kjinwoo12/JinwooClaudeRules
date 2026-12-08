@@ -5,6 +5,8 @@
 - Merge policy: no branches, no PRs. Commit on master and push straight to origin master (user 12/1 「이 레포는 브랜치 따로 안파고, PR 도 안하고 master에서 바로 하기」). So github-newbranch, pr-review, pr-issue-sync and branch-cleanup do not apply; github-pr applies only to its commit and push steps.
 - Writing rules for `docs/`: dev:lecture-docs. The repo has no agent rules or skills of its own (removed 12/1, user 「학습 자료 레포 내 있는 지침 및 스킬들 다 없애」).
 - Commit checks: `.githooks/pre-commit` runs `.githooks/check-strikethrough.ps1` (no strikethrough in learning material, user 12/1; `-Fix` escapes range `~` as `~`) and `.githooks/check-lecture.ps1` (rewritten chapters: 0-5 problems with answers, older 25/10 splits still pass, no meta text, images exist). Every clone needs `git config core.hooksPath .githooks`; check it at session start.
+- Course practice projects (the project a course builds, used for captures): one public repo per course under kjinwoo1234, named `SBSGameAcademy_Sample_<Project>` (e.g. `SBSGameAcademy_Sample_NetArena`), with a tag `chNN` on the commit that finishes each chapter; clone it into `temp\` and check out the chapter's tag instead of rebuilding the project (user 12/8 「매번 새로 만드는건 좀 그러니까 kjinwoo1234에다가 public으로 레포 만들자」, 「각 챕터별로 태그 달아두는거 잊지말고」).
+- GitHub CLI: if `gh` is missing, install it (user 12/8 「gh 없으면 깔어」); on the home PC it is at `temp\tools\gh\bin\gh.exe`, authenticated with `GH_TOKEN` from `git credential fill`.
 
 ## PC
 - Work files: everything made for a task (capture projects, practice projects, downloads, scratch) goes in `temp\` inside the repo folder (git-excluded via `.git/info/exclude`), never a drive-root folder (user 12/5 「다음에 뭐 만들면 여기경로에다 만들어 상위폴더 말고」, 「temp 폴더를 만들던 해라」; `hooks/check-work-path.js`).
