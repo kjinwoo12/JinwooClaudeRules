@@ -18,4 +18,4 @@
 
 
 ## Course timetable sheet
-- Tab 일일시간표(세부): each period cell holds the subject name only (C# is 「프로그래밍 기초」, markdown is 「Git」), plus an existing `*` note line if one is there; never a chapter number or title (user 12/12 「내가 씨발 챕터이름 넣지말랬지 일일시간표 세부에」). Chapters with links go only in 날짜별 강의 계획 as `n교시 : 과목이름-chNN`. After writing the tab, read it back and confirm no cell has a `ch` line.
+- Tab 일일시간표(세부): each period cell holds the subject name only (C# is 「프로그래밍 기초」, markdown is 「Git」), plus an existing `*` note line if one is there; never a chapter number or title (user 12/12 「내가 씨발 챕터이름 넣지말랬지 일일시간표 세부에」). Chapters go only in 날짜별 강의 계획 as `n교시 : 과목이름-chNN 제목`, and each such segment must carry a rich-text link (textFormatRuns `link.uri`) to the chapter file on GitHub master; plain text without the link is wrong (user 12/12 「내가 시발 링크 달랬잖아」). After writing either tab, read it back: no `ch` line in 일일시간표(세부), and every chapter segment in 날짜별 강의 계획 has a link run.
