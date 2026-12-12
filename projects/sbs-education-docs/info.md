@@ -16,3 +16,6 @@
 ## Unreal chapters
 - Capture method: dev:unreal-capture. Remaining figures: `grep -c '!\[[^]]*\]()' docs/*/*.md`.
 
+
+## Course timetable sheet
+- Tab 일일시간표(세부): each period cell holds the subject name only (C# is 「프로그래밍 기초」, markdown is 「Git」), plus an existing `*` note line if one is there; never a chapter number or title (user 12/12 「내가 씨발 챕터이름 넣지말랬지 일일시간표 세부에」). Chapters with links go only in 날짜별 강의 계획 as `n교시 : 과목이름-chNN`. After writing the tab, read it back and confirm no cell has a `ch` line.
