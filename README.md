@@ -66,6 +66,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 로그인이 필요한 사이트는 사용자에게 맡기지 않고 Chrome에서 Google 계정으로 직접 로그인한다 | `hooks/login-ask-stop.js` (Stop, 테스트 `node hooks/login-ask-stop.js --test`) | PC |
 | 어렵다, 안 된다고 끝내지 않고 방법을 찾아 해 본다. 막히면 해 본 방법과 결과를 적는다 | `hooks/hard-claim-stop.js` (Stop, 테스트 `node hooks/hard-claim-stop.js --test`) | PC |
 | 흔하다, 일반적이다 같은 판단에는 이번 턴에 연 자료를 근거로 붙인다. 근거가 없으면 「확인 못 함」과 찾아본 것을 적는다 | `hooks/unbacked-judgment-stop.js` (Stop, 테스트 `node hooks/unbacked-judgment-stop.js --test`) | PC |
+| 기억에 기댄 내용이나 검증하지 않은 내용을 최종 답에 두지 않는다. 실행하거나 원본을 열어 검증한 뒤 보고하고, 확인할 수 없으면 「확인 못 함」과 해 본 것을 적는다 | `hooks/unverified-claim-stop.js` (Stop, 테스트 `node hooks/unverified-claim-stop.js --test`) | PC |
 | 최종 답에 남은 일, 확인 요청, 「원하시면」, 「추후」, 「보내 주시면」 같은 다음 메시지 요청을 남기지 않고 지금 끝까지 처리한다. 사용자만 정할 결정은 결정 카드로 묻는다 | `hooks/no-leftover-stop.js` (Stop과 SubagentStop, 서브에이전트 보고도 검사, 테스트 `node hooks/no-leftover-stop.js --test`) | PC |
 | 강의 덱은 이미 있으면 `update_presentation`으로 그 덱을 고치고, 새 파일로 다시 빌드해 올리지 않는다. 새 덱은 `search_files`로 찾아 없을 때만 올린다 | `hooks/block-new-deck.js` (Drive create_file, 테스트 `node hooks/block-new-deck.js --test`) | PC |
 | 참고 영상이나 이미지와 닮았다고 보고할 때는 같은 구도의 나란히 비교 이미지를 붙인다 | `hooks/reference-match-stop.js` (Stop, 테스트 `node hooks/reference-match-stop.js --test`) | PC |
