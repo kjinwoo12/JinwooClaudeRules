@@ -23,6 +23,7 @@ Requirements (product change: feature-flow steps 1 to 4; other work: brainstormi
 
 ## PR
 - Every PR, feature work included: open it without asking and run the flow through merge. The user reviews the result after merge; their fixes come as a new round.
+- Exception, improvement rounds: when the user asks to improve or polish something (개선, 다듬기) and is reviewing the result in rounds, commit on the branch and show the result only; open the PR when the user says the improvement is done or orders the PR (user 12/14 「개선 다 끝나면 PR하자 개선 중간에 마음대로 PR 하지말고」; `hooks/pr-after-improvement.js`).
 - Before the PR: check related repo docs are current and fix stale parts in the same PR.
 - Before every commit of code and before the PR: deslop.
 - Before the PR: pr-review.
