@@ -22,7 +22,8 @@ Readers have almost no programming background and learn the chapters in order. E
 - Tie new ideas to what learners know (a math function `f(x)` for C functions; text = 문자/문자열).
 
 ## Tools and screenshots
-- Every tool operation (install, new project, add file, project settings, run) gets numbered steps with the exact menu path and a screenshot per step in `docs/<course>/img/` (`![설명](./img/NN-what.png)`). Reuse screenshots from the course's legacy slides when they exist.
+- Every operation in a tool the course teaches (install, new project, add file, project settings, run) gets numbered steps with the exact menu path and a screenshot per step in `docs/<course>/img/` (`![설명](./img/NN-what.png)`). Reuse screenshots from the course's legacy slides when they exist.
+- Everyday web services and apps the course does not teach (blogs, Notion, recorders, office apps, GitHub web settings once the Git course has covered GitHub): no click-by-click steps, no figures, no sign-up or login; one or two sentences with the menu name and the values that matter. Learners are capable adults; cut anything they already know or would find on the screen (user 12/14 「얘들이 지능장애가 아니잖아 쓸때없는거 다 빼」).
 - A screenshot not captured yet goes in as `![what the figure shows]()` with an empty path, never an HTML comment that GitHub hides (user 12/8 「주석만 달지말고 ![어떤그림인지설명]() 이미지 달아놔」).
 - Cover the errors and warnings the tool will actually show at that point (for example Visual Studio C4996 for `scanf`, C4700 for an uninitialized variable) with both the cause and every fix the learner may need (project setting and code).
 
