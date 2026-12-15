@@ -15,7 +15,8 @@ process.stdin.on('end', () => {
   const left = fs.readdirSync(ROOT, { withFileTypes: true })
     .filter(entry => !entry.name.startsWith('.') && !/\.(md|docx|xlsx|pptx|pdf)$/i.test(entry.name))
     .filter(entry => entry.name !== 'Builds' && entry.name !== 'temp')
-    .filter(entry => !(entry.isDirectory() && fs.existsSync(path.join(ROOT, entry.name, '.git'))))
+    // A link to a repo (JinwooClaudeRules) is not a directory entry, so look through it instead of at it.
+    .filter(entry => !fs.existsSync(path.join(ROOT, entry.name, '.git')))
     .filter(entry => fs.statSync(path.join(ROOT, entry.name)).mtimeMs > start)
     .map(entry => entry.name);
   // Unity MCP saves captures under a repo's Assets/Screenshots (gitignored): scratch whatever session made it.
