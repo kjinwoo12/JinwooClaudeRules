@@ -11,6 +11,7 @@ Where textures come from: asset-sourcing. References, start/middle/end captures,
 
 ## Plan
 - Split the effect into layers (ground mark, dust, sparks, flash) and give each its own particle system, material, and test.
+- Before building, decide per layer whether it is 2D (a billboard or a texture on a flat quad) or 3D (a mesh with real shape: swept trail, draped ground mesh, mesh chips, rings lying on the ground), and show the user that table first (user 12/15 「이펙트 만들 땐 2D로 해야하는지 3D로 해야하는지 먼저 검토부터 하고 만들자」). Anything with a direction or plane in the world (weapon and kick trails, ground marks, shock rings, beams) is 3D so it reads from any camera angle; point bursts with no orientation (flashes, sparks, embers, dust puffs) stay 2D billboards.
 - Size every layer from the gameplay hit shape (radius, arc), never by eye: the player reads the effect as the range. The judgment may stay an exact circle while the visible edge is irregular.
 - Visuals listen to the logic's cues and never change logic state (unity-work 「Code」).
 - Never change the global render pipeline (renderer features, depth texture, decal feature) for one effect; it changes every scene. If an effect truly needs one, ask with a decision card. The default URP renderer here has no depth texture, so no depth decals or soft particles.
