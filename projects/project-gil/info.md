@@ -28,6 +28,7 @@
 - Permissions: `F:\git\ProjectGilOrganization\.claude\settings.local.json` and `ProjectGilRpgClient\.claude\settings.local.json` allow all git and gh; the first also denies unused MCP servers (claude-code-remote, claude-artifacts, visualize, Claude Docs), which removes their tool schemas from context (MCP tools 51.6K → 11.8K tokens, 12/7). Allow rules do not stop the auto-mode classifier.
 - Deletes: deleting files or folders inside the work folder (Unity repo, worktrees) with rm, Remove-Item, del, or git rm is approved by the user; do it without asking. Outside the work folder: defaults. The classifier's own allow list is `autoMode.allow` in the user's `~\.claude\settings.json` only (not project settings); Claude may not edit it.
 - Hooks: `F:\git\ProjectGilOrganization\.claude\settings.local.json` wires the rules clone's `hooks/` scripts (SessionStart pulls the clone first); which script runs on which event: that file; what each checks: rules repo README table.
+- Rules clone location: the real folder is `C:\Users\frfr1\.claude\JinwooClaudeRules`; `F:\git\ProjectGilOrganization\JinwooClaudeRules` is a junction to it, so the context-mode plugin (user scope) counts its `.md` files as own instruction files and never cuts them. Keep both paths; never replace the junction with a copy.
 - Shutdown: run `F:\git\ProjectGilOrganization\shutdown.bat`, never raw `shutdown`; only when the user orders it for that ask, never carried over.
 
 ## Sources

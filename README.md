@@ -18,6 +18,9 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 
 | 규칙 | 검사 | 어디서 |
 |---|---|---|
+| context-mode `ctx_execute`·`ctx_batch`로 돌리는 명령도 Bash 검사를 모두 거친다 | `hooks/ctx-as-bash.js` (Bash 검사 hook을 감싸 실행, 테스트 `node hooks/ctx-as-bash.js --test`) | PC |
+| Markdown 문서는 통째로 읽는다(context-mode가 4KB 넘는 출력을 자르지 않게 Read에 줄 범위를 붙인다) | `hooks/read-md-whole.js` (테스트 `node hooks/read-md-whole.js --test`) | PC |
+| Google 문서·시트·슬라이드 읽기 결과는 context-mode가 자르지 않는다 | `hooks/ctx-mode-keep-docs.js` (SessionStart에 플러그인 matcher 수정, 테스트 `node hooks/ctx-mode-keep-docs.js --test`) | PC |
 | 보드 카드를 총괄 확인으로 옮기지 않는다 | `hooks/block-signoff-status.js` | PC |
 | 사용자 화면에 창을 띄우지 않는다(Unity, Blender, Chrome, Start-Process). 화면 밖 촬영 모드(`LANTERN_SHOT_OFFSCREEN=1`) Unity 에디터는 허용. Unity 실행은 `Unity.exe`, `Unity Hub.exe`, `-projectPath`로만 판단(경로의 `Unity` 폴더는 아님) | `hooks/block-visible-windows.js` (테스트 `node --test hooks/tests/block-visible-windows.test.js`) | PC |
 | 크래시 리포트 창(UnityBugReporter, Unreal CrashReportClient)이 뜨면 바로 닫는다 | `hooks/close-crash-reports.js` (명령 실행 뒤와 Stop에서 종료, 테스트 `node --test hooks/tests/close-crash-reports.test.js`) | PC |
