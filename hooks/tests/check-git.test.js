@@ -85,3 +85,13 @@ test('a switch the hook passed but that never ran does not block the session aft
   git('checkout', '-q', '-b', 'feature/2-other');
   assert.ok(denied(dir, session, 'git push origin feature/1-mine'));
 });
+
+test('git add and commit in one command is denied only in a Unity repo', () => {
+  const { dir, git } = repo();
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  const session = `s-${Date.now()}-unity`;
+  assert.ok(!denied(dir, session, 'git add a.txt && git commit -m x'));
+  fs.mkdirSync(path.join(dir, 'ProjectSettings'));
+  fs.writeFileSync(path.join(dir, 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 6000.0.0f1\n');
+  assert.ok(denied(dir, session, 'git add a.txt && git commit -m x'));
+});
