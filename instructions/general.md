@@ -4,7 +4,7 @@ Which skill when; details live in each skill. Project facts: `projects/<project>
 
 ## Triggers
 
-Skills are files in this repo, not installed plugins: when a trigger fits, read its linked SKILL.md. Default on, named by the SessionStart hook `caveman-lite.js`: caveman lite, ponytail, claude-code-setup.
+Skills are files in this repo, not installed plugins: when a trigger fits, read its linked SKILL.md. Default on, named by the SessionStart hook `caveman-lite.js`: caveman, ponytail, claude-code-setup.
 
 - First turn → every skill in the start note.
 - Any request to make or change something in the product (feature, change to one, asset put in the game), even one naming a task skill, before anything else → [dev:feature-flow](../plugins/dev/skills/feature-flow/SKILL.md)
