@@ -9,7 +9,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 - 루트 `CLAUDE.md`가 지침과 프로젝트 정보를 `@` import로 불러옵니다. 이 저장소를 Claude 프로젝트 레포에 넣으면 모든 스레드가 시작할 때 읽습니다.
 - main에 push하면 클라우드 스레드는 다음 시작부터, PC 세션은 시작할 때 로컬 클론을 pull해서 바로 씁니다. claude.ai 동기화는 거치지 않습니다.
 - 새 스킬은 `plugins/dev/skills/<스킬>/SKILL.md`에 만들고 `instructions/general.md` 트리거에 링크를 답니다.
-- 외부 스킬 사본은 `plugins/<원본 이름>/`에 원본 LICENSE와 함께 두고, 고친 점을 SKILL.md 첫머리에 적습니다(caveman, superpowers, ponytail, claude-code-setup, ecc).
+- 외부 스킬 사본은 `plugins/<원본 이름>/`에 원본 LICENSE와 함께 두고, 고친 점을 SKILL.md 첫머리에 적습니다(caveman, ponytail, claude-code-setup, ecc).
 - 기본으로 켜는 스킬은 caveman, ponytail, claude-code-setup입니다(`hooks/default-skills.js`가 세션 시작 때 알림). ecc 스킬 328개는 기본으로 꺼 두고, 다른 스킬이 다루지 않는 주제가 나오면 `plugins/ecc/INDEX.md`를 검색해 맞는 스킬 하나만 읽습니다.
 
 ## 규칙과 막는 검사
@@ -41,6 +41,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 새 소리 파일은 출처를 적고, 코드로 소리를 합성하지 않는다 | 팀 저장소 repo-lint.js 「저장소 규칙 검사」 (#416) | 팀 저장소 PR |
 | 한 클래스가 필드 값으로 다른 동작을 갈라 쓰지 않는다(하드 플래그) | 팀 저장소 docs/REVIEW.md AI 리뷰 항목 (#310) | 팀 저장소 PR |
 | 세션을 시작할 때마다 caveman, ponytail, claude-code-setup을 켠다 | `hooks/default-skills.js` (SessionStart) | 클라우드, PC |
+| 프로젝트 밖 CLAUDE.md import(규칙 junction)가 승인되지 않아 `general.md`, `info.md` 없이 도는 세션을 만들지 않는다(앱은 승인 창을 띄우지 않는다). 미승인이면 `~/.claude.json`에 승인을 쓰고 이번 세션에 규칙을 직접 읽으라고 알린다 | `hooks/import-approval.js` (SessionStart, 테스트 `node hooks/import-approval.js --test`) | PC |
 | rebase, `git clean`, `git stash`를 쓰지 않는다 | `hooks/check-git.js` | 클라우드, PC |
 | 팀 저장소 브랜치 이름은 `feature/<번호>-<kebab>`, release, hotfix, 배포 동기화 충돌용 `sync/main-to-develop`만 쓴다 | `hooks/check-git.js` | 클라우드, PC |
 | develop PR과 main → develop 동기화는 merge commit, main PR은 squash로 머지한다 | `hooks/check-git.js` | 클라우드, PC |

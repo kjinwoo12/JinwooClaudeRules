@@ -8,12 +8,9 @@ Skills are files in this repo, not installed plugins: when a trigger fits, read 
 
 - First turn → every skill in the start note.
 - Any request to make or change something in the product (feature, change to one, asset put in the game), even one naming a task skill, before anything else → [dev:feature-flow](../plugins/dev/skills/feature-flow/SKILL.md)
-- Before creative work (new feature or component, behavior change, planning anything new) → [superpowers:brainstorming](../plugins/superpowers/skills/brainstorming/SKILL.md)
-- Approved design or spec for a multi-step task, before touching code → [superpowers:writing-plans](../plugins/superpowers/skills/writing-plans/SKILL.md)
 - A written plan with two or more independent implementation parts, before touching code → [dev:task-split](../plugins/dev/skills/task-split/SKILL.md)
-- Writing any feature or bugfix code, before the implementation → [superpowers:test-driven-development](../plugins/superpowers/skills/test-driven-development/SKILL.md)
-- A bug, test failure, or unexpected behavior, before proposing a fix → [superpowers:systematic-debugging](../plugins/superpowers/skills/systematic-debugging/SKILL.md)
-- About to say work is done, fixed, or passing, and before every commit and PR → [superpowers:verification-before-completion](../plugins/superpowers/skills/verification-before-completion/SKILL.md)
+- A bug, test failure, or unexpected behavior, before proposing a fix: reproduce it and read the whole error; trace the bad value to its source before editing; one hypothesis and one change at a time; a failing test that reproduces it comes first. Three failed fixes: stop and put the architecture choice on a decision card.
+- About to say work is done, fixed, or passing, and before every commit and PR: run the command that proves it in this turn and read its output; check a subagent's work by its diff, not its report.
 - Unity code, scenes, prefabs, SO, tests, design numbers → [dev:unity-work](../plugins/dev/skills/unity-work/SKILL.md)
 - Any sound, texture, VFX, model, animation, or shader look needed, before making one → [dev:asset-sourcing](../plugins/dev/skills/asset-sourcing/SKILL.md)
 - Making or changing any VFX (ground marks, rings, dust, smoke, sparks, flashes), after asset-sourcing → [dev:vfx-work](../plugins/dev/skills/vfx-work/SKILL.md)

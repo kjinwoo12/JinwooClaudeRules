@@ -21,7 +21,7 @@ function check(toolInput, transcript) {
   const items = toolInput?.items;
   if (!Array.isArray(items) || toolInput.scope === 'continuation' || !readFeatureFlow(transcript)) return null;
   if (items.some(i => /인터뷰/.test(i.content ?? ''))) return null;
-  return 'dev:feature-flow를 읽은 작업이다. 할 일 목록에 1단계 인터뷰(brainstorming 질문)를 넣고 단계 번호를 붙인다. 인터뷰를 건너뛰고 설계나 구현으로 가지 않는다(user 11/29 「인터뷰는 어디갔냐」).';
+  return 'dev:feature-flow를 읽은 작업이다. 할 일 목록에 1단계 인터뷰를 넣고 단계 번호를 붙인다. 인터뷰를 건너뛰고 설계나 구현으로 가지 않는다(user 11/29 「인터뷰는 어디갔냐」).';
 }
 
 if (process.argv[2] === '--test') {

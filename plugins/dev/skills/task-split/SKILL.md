@@ -8,7 +8,7 @@ description: "A written plan has two or more independent implementation parts, b
 The thread splits one task, workers build the parts in parallel, the thread puts them together. One task still ends in one PR; work for several PRs goes to issue-split. Unity rules: unity-work.
 
 ## When
-Check once, right after the plan is written (writing-plans) and before any code. Split only when two or more implementation parts each pass all four:
+Check once, right after the plan is written (feature-flow step 5) and before any code. Split only when two or more implementation parts each pass all four:
 - Independent: no part needs another part's result to start.
 - Own files: no file is edited by two parts. Give each part a folder or module where the folders divide cleanly, else a file list.
 - Contract settled: everything where parts meet (interfaces, names, signatures, SO fields, cue definitions) can be written down before work starts.
