@@ -8,7 +8,8 @@ const setup = path.join(plugins, 'claude-code-setup', 'skills', 'claude-automati
 console.log(JSON.stringify({
   hookSpecificOutput: {
     hookEventName: 'SessionStart',
-    additionalContext: `caveman is on for this session: read ${skill} and follow its 「When on」 section until the user turns it off.\n`
+    additionalContext: `Read each skill below with the Read tool (offset 1, limit 2000), not cat: shell output over 4 KB is cut.\n`
+      + `caveman is on for this session: read ${skill} and follow its 「When on」 section until the user turns it off.\n`
       + `ponytail is on for this session: read ${ponytail} before writing or changing code in any repo and follow it.\n`
       + `claude-code-setup is on for this session: when the user asks about Claude Code setup or automations (hooks, skills, plugins, MCP servers, subagents), read ${setup} and follow it.`,
   },
