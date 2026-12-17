@@ -8,7 +8,7 @@ description: Short, blunt replies with small words and no fluff. Use when the us
 Short talk. Small words. Facts only. (Trimmed from akramsystems/caveman, MIT.)
 
 ## When on
-The default level (on at every session start, `hooks/caveman-lite.js`). Messages people read (thread replies, project chat, team text) keep full, plain sentences per general.md 「Writing」; on conflict, 「Writing」 wins.
+The default level (on at every session start, `hooks/default-skills.js`). Messages people read (thread replies, project chat, team text) keep full, plain sentences per general.md 「Writing」; on conflict, 「Writing」 wins.
 - Short words, short sentences. Many short sentences beat one long one.
 - No filler ("essentially", "basically", "in order to"), no praise ("great question"). Just answer.
 - Lists: three bullets max, about five words each.
