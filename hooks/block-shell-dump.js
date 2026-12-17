@@ -1,5 +1,6 @@
 // PreToolUse hook (PC, Bash, PowerShell): context-mode cuts shell output over 4 KB down to a search pointer, so printing a
 // file with cat, Get-Content, head, tail, or sed -n loses it. A ranged Read is never cut: deny the dump and point to Read.
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -42,13 +43,27 @@ function pick(lines, cmd, args) {
 function dumpedBytes(command, cwd) {
   let total = 0;
   const files = [];
+  const gits = [];
   for (const segment of command.split(/\n|;|&&|\|\|/)) {
     const stages = segment.split('|').map(s => words(s.trim().replace(/^(do|then|else)\s+/, '')));
     const [cmd, ...args] = stages[0];
     if (/^(cd|Set-Location|pushd)$/i.test(cmd ?? '') && args[0]) cwd = resolve(args[0], cwd, true) ?? cwd;
     if (/<<|>/.test(segment)) continue;
-    if (!cmd || !DUMP.test(cmd) || (/^sed$/i.test(cmd) && !args.includes('-n'))) continue;
     if (!stages.slice(1).every(([c]) => c && LIMITERS.test(c))) continue;
+    // Read-only git output (diff, log, show) is measured by running the same command.
+    const [gitDir, gitArgs] = args[0] === '-C' ? [resolve(args[1] ?? '', cwd, true) ?? cwd, args.slice(2)] : [cwd, args];
+    if (cmd === 'git' && /^(diff|log|show)$/.test(gitArgs[0] ?? '')) {
+      let out = '';
+      try {
+        out = execFileSync('git', ['--no-pager', ...gitArgs], { cwd: gitDir, encoding: 'utf8', timeout: 3000, maxBuffer: 1 << 20, stdio: ['ignore', 'pipe', 'ignore'] });
+      } catch (e) { out = e.code === 'ENOBUFS' ? String(e.stdout ?? '') : ''; }
+      let lines = out.split('\n');
+      for (const [c, ...a] of stages.slice(1)) lines = pick(lines, c, a);
+      total += Buffer.byteLength(lines.join('\n'));
+      gits.push(`git ${gitArgs.join(' ')}`);
+      continue;
+    }
+    if (!cmd || !DUMP.test(cmd) || (/^sed$/i.test(cmd) && !args.includes('-n'))) continue;
     const valueFlags = /^-(Encoding|n|First|Last|TotalCount|Head|Tail|ReadCount|Delimiter)$/i;
     const operands = args.filter((a, i) => !a.startsWith('-') && !valueFlags.test(args[i - 1] ?? '') && !/^\d+$/.test(a) && !/^\d+(,(\d+|\$))?p$/.test(a));
     const found = operands.map(a => resolve(a, cwd)).filter(Boolean);
@@ -64,7 +79,7 @@ function dumpedBytes(command, cwd) {
     total += Buffer.byteLength(lines.join('\n'));
     files.push(...found);
   }
-  return { total, files };
+  return { total, files, gits };
 }
 
 if (process.argv[2] === '--test') {
@@ -87,6 +102,9 @@ if (process.argv[2] === '--test') {
   assert.ok(!over('cat $f'));
   assert.ok(!over('tail -c 300 big.md'));
   assert.ok(dumpedBytes(`cd "${dir}" && sed -n '1,90p' big.md`, os.homedir()).total > CAP);
+  assert.ok(dumpedBytes('git log -p', __dirname).total > CAP);
+  assert.ok(dumpedBytes('git log --oneline -3', __dirname).total <= CAP);
+  assert.ok(dumpedBytes(`git -C "${__dirname}" log -p | head -5`, dir).total <= CAP);
   assert.ok(over(`cat ${path.join(dir, 'big.md').replace(/^([A-Za-z]):\\/, (m, d) => `/${d.toLowerCase()}/`).replace(/\\/g, '/')}`));
   fs.rmSync(dir, { recursive: true });
   console.log('ok');
@@ -97,13 +115,17 @@ let input = '';
 process.stdin.on('data', chunk => { input += chunk; });
 process.stdin.on('end', () => {
   const { tool_input: args, cwd } = JSON.parse(input);
-  const { total, files } = dumpedBytes(args?.command ?? '', cwd);
+  const { total, files, gits } = dumpedBytes(args?.command ?? '', cwd);
   if (total <= CAP) return;
+  const how = [
+    files.length && `파일은 Read 도구에 offset: 1, limit: 2000(일부면 그 줄 범위)을 붙여 읽는다(범위 붙인 Read는 잘리지 않는다): ${files.join(', ')}`,
+    gits.length && `git 출력은 --stat으로 먼저 보고 경로 하나씩 보거나, ctx_execute에서 필요한 답만 출력한다: ${gits.join(', ')}`,
+  ].filter(Boolean).join(' ');
   console.log(JSON.stringify({
     hookSpecificOutput: {
       hookEventName: 'PreToolUse',
       permissionDecision: 'deny',
-      permissionDecisionReason: `이 명령은 파일 ${total} B를 출력한다. context-mode가 4 KB 넘는 셸 출력을 잘라 검색 안내만 남기니, Read 도구에 offset: 1, limit: 2000(일부면 그 줄 범위)을 붙여 읽는다(범위 붙인 Read는 잘리지 않는다): ${files.join(', ')}`,
+      permissionDecisionReason: `이 명령은 ${total} B를 출력한다. context-mode가 4 KB 넘는 셸 출력을 잘라 검색 안내만 남긴다. ${how}`,
     },
   }));
 });

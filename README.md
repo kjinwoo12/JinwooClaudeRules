@@ -20,7 +20,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 |---|---|---|
 | context-mode `ctx_execute`·`ctx_batch`로 돌리는 명령도 Bash 검사를 모두 거친다 | `hooks/ctx-as-bash.js` (Bash 검사 hook을 감싸 실행, 테스트 `node hooks/ctx-as-bash.js --test`) | PC |
 | 문서와 코드 파일은 통째로 읽는다(context-mode가 4KB 넘는 출력을 자르지 않게 Read에 줄 범위를 붙인다. 이미지, PDF, 노트북은 그대로). `~/.claude` 밖 16KB 넘는 파일은 context-mode가 먼저 거부해 hook이 못 막으므로 `general.md` 「Files whole」대로 처음부터 범위를 붙여 읽는다 | `hooks/read-md-whole.js` (테스트 `node hooks/read-md-whole.js --test`) | PC |
-| 4KB 넘게 나올 파일을 `cat`, `Get-Content`, `head`, `tail`, `sed -n`으로 출력하지 않고 범위 붙인 Read로 읽는다(셸 출력은 context-mode가 잘라 검색 안내만 남긴다) | `hooks/block-shell-dump.js` (Bash, PowerShell, 테스트 `node hooks/block-shell-dump.js --test`) | PC |
+| 4KB 넘게 나올 파일을 `cat`, `Get-Content`, `head`, `tail`, `sed -n`으로 출력하지 않고 범위 붙인 Read로 읽는다. 4KB 넘는 `git diff`, `log`, `show`는 `--stat`, 경로 하나, `ctx_execute`로 줄인다(셸 출력은 context-mode가 잘라 검색 안내만 남긴다) | `hooks/block-shell-dump.js` (Bash, PowerShell, 테스트 `node hooks/block-shell-dump.js --test`) | PC |
 | Google 문서·시트·슬라이드 읽기 결과는 context-mode가 자르지 않는다 | `hooks/ctx-mode-keep-docs.js` (SessionStart에 플러그인 matcher 수정, 테스트 `node hooks/ctx-mode-keep-docs.js --test`) | PC |
 | 보드 카드를 총괄 확인으로 옮기지 않는다 | `hooks/block-signoff-status.js` | PC |
 | 사용자 화면에 창을 띄우지 않는다(Unity, Blender, Chrome, Start-Process). 화면 밖 촬영 모드(`LANTERN_SHOT_OFFSCREEN=1`) Unity 에디터는 허용. Unity 실행은 `Unity.exe`, `Unity Hub.exe`, `-projectPath`로만 판단(경로의 `Unity` 폴더는 아님) | `hooks/block-visible-windows.js` (테스트 `node --test hooks/tests/block-visible-windows.test.js`) | PC |
