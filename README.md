@@ -61,7 +61,6 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | PC 작업을 끝내기 전에 작업 폴더 최상위 임시 파일과 저장소의 `Assets/Screenshots`(MCP 캡처)를 정리한다(요청받은 문서는 남긴다) | `hooks/pc-scratch-stop.js` (Stop) | PC |
 | Unity MCP 스크린샷은 저장소에 두지 않고 `temp/screenshots/<저장소>`로 옮긴다 | `hooks/move-unity-screenshots.js` (PostToolUse) | PC |
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
-| 사용자가 개선(다듬기)을 보고 있는 동안에는 PR을 열지 않는다. 개선이 끝났다고 하거나 PR을 시킨 뒤에 연다 | `hooks/pr-after-improvement.js` (Bash, PowerShell의 PR 만들기 명령, 테스트 `node hooks/pr-after-improvement.js --test`) | PC |
 | Unity PlayMode 테스트 실행은 소리를 끄고 한다. 실행 명령이나 그 스크립트에 소리 끄기 단계가 없으면 막는다 | `hooks/unity-playmode-silent.js` (Bash, PowerShell의 PlayMode 실행, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `hooks/check-build-path.js` | PC |
 | 작업 파일과 프로젝트는 작업 폴더의 `temp\`에 만든다(드라이브 루트 `_` 폴더, AppData의 temp와 scratchpad 금지. 읽기는 허용) | `hooks/check-work-path.js` (Bash, PowerShell, Write, 테스트 `node hooks/check-work-path.js --test`) | PC |
