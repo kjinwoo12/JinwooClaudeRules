@@ -66,6 +66,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | Unity PlayMode 테스트 실행은 소리를 끄고 한다. 실행 명령이나 그 스크립트에 소리 끄기 단계가 없으면 막는다 | `hooks/unity-playmode-silent.js` (Bash, PowerShell의 PlayMode 실행, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `projects/project-gil/hooks/check-build-path.js` | PC |
 | 작업 파일과 프로젝트는 작업 폴더의 `temp\`에 만든다(드라이브 루트 `_` 폴더, AppData의 temp와 scratchpad 금지. 읽기는 허용) | `hooks/check-work-path.js` (Bash, PowerShell, Write, 테스트 `node hooks/check-work-path.js --test`) | PC |
+| 실패한 테스트는 제품을 고쳐 통과시킨다. 이미 있는 Assert, 테스트 값, 테스트 이름을 바꾸거나 지우려면 먼저 답에 「테스트 변경 근거:」를 쓰고, 테스트 파일은 셸로 고치지 않는다 | `hooks/test-weaken-guard.js` (Edit, Write, Bash, PowerShell, 테스트 `node hooks/test-weaken-guard.js --test`) | PC |
 | 메뉴, 설정, 도구 같은 시스템 기능의 기획은 Drive 문서 없이 스레드에서 한다(새 Google 문서를 만들기 전에 묻는다) | `hooks/check-spec-doc.js` (브라우저 도구) | PC |
 | 기능 작업의 할 일 목록은 1단계 인터뷰를 빼지 않는다(feature-flow를 읽은 세션) | `hooks/check-feature-flow-plan.js` (update_plan, 테스트 `node hooks/check-feature-flow-plan.js --test`) | PC |
 | 완료 기준이 승인된 뒤에는 구현 계획 승인을 묻지 않고 결과 확인까지 진행한다. 추천안을 붙인 질문으로 멈추지 않는다 | `hooks/plan-approval-stop.js` (Stop, 테스트 `node hooks/plan-approval-stop.js --test`) | PC |
