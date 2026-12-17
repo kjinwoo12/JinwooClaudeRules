@@ -19,4 +19,4 @@ The user wants per-document work run in parallel, not the thread working through
 5. Report once at the end: links per document, fixes per document, what is left.
 
 ## Checks
-`hooks/block-serial-chapter-edits.js` denies a second chapter file edited by the thread itself in one session.
+`projects/sbs-education-docs/hooks/block-serial-chapter-edits.js` denies a second chapter file edited by the thread itself in one session.
