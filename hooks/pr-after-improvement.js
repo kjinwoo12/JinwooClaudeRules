@@ -5,7 +5,7 @@ const fs = require('fs');
 
 const PR_CREATE = /\bgh(\.exe|\.sh)?["']?\s+(.*\s)?pr\s+create\b/i;
 const IMPROVE = /개선|다듬|손보/;
-const GO = /(PR|피알|풀\s*리퀘)[^.\n]{0,12}(하자|해|올려|열어|만들|ㄱ)|머지\s*(해|하자|ㄱ)|개선[^.\n]{0,8}(끝났|끝$|끝\s|됐다|완료)|이대로\s*(올려|머지)/i;
+const GO = /(PR|피알|풀\s*리퀘)[^.\n]{0,12}(하자|해|올려|열어|만들|ㄱ)|(PR|피알)\s*$|머지\s*(해|하자|ㄱ)|개선[^.\n]{0,8}(끝났|끝$|끝\s|됐다|완료)|이대로\s*(올려|머지)/i;
 const HOLD = /끝나면|하지\s*말|하지\s*마|말고/;
 
 function userTexts(transcript) {
@@ -43,6 +43,7 @@ if (process.argv[2] === '--test') {
   assert.equal(check(create, ['스킬2 개선하고 PR까지 올려']), null);
   assert.equal(check(create, ['스킬2 개선', '개선 끝났다 머지해']), null);
   assert.equal(check(create, ['새 이슈 만들어서 진행']), null);
+  assert.equal(check(create, ['이펙트 개선', '실제 패링으로 바꾸고 PR']), null);
   assert.equal(check('gh pr view 602', ['스킬2 개선']), null);
   assert.ok(check(create, ['이제 PR하자', '충격파 더 다듬자']));
   const line = content => JSON.stringify({ type: 'user', message: { content } });
