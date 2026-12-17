@@ -17,6 +17,7 @@ Skills are files in this repo, not installed plugins: when a trigger fits, read 
 - Unity code, scenes, prefabs, SO, tests, design numbers → [dev:unity-work](../plugins/dev/skills/unity-work/SKILL.md)
 - Any sound, texture, VFX, model, animation, or shader look needed, before making one → [dev:asset-sourcing](../plugins/dev/skills/asset-sourcing/SKILL.md)
 - Making or changing any VFX (ground marks, rings, dust, smoke, sparks, flashes), after asset-sourcing → [dev:vfx-work](../plugins/dev/skills/vfx-work/SKILL.md)
+- A VFX looks cheap or off, or is to be compared, scored, or polished; after vfx-work builds one → [dev:vfx-review](../plugins/dev/skills/vfx-review/SKILL.md)
 - A locally generated animation clip (Kimodo, GEM-X) looks awkward or wrong in one stretch, before another generation round → [dev:anim-fix](../plugins/dev/skills/anim-fix/SKILL.md)
 - The user asks to make sound with AI (AudioGen) → [dev:audio-gen](../plugins/dev/skills/audio-gen/SKILL.md)
 - Unity repo changes this task didn't make, before checkout, branch, commit; after a Play check or build → [dev:unity-editor-noise](../plugins/dev/skills/unity-editor-noise/SKILL.md)

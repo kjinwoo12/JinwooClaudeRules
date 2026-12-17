@@ -7,7 +7,7 @@ description: "Making or changing any game VFX in Unity (ground cracks, impact ri
 
 (user 12/6 「vfx 만들었던 경험을 다른 vfx 만들 때 활용할 수 있도록 스킬로 만들자」)
 
-Where textures come from: asset-sourcing. References, start/middle/end captures, and who writes shaders: unity-work 「Look and sound」. Scene or prefab changed: play-check. This skill is how to build the effect itself.
+Where textures come from: asset-sourcing. References, start/middle/end captures, and who writes shaders: unity-work 「Look and sound」. Scene or prefab changed: play-check. Scoring and polishing a built effect (blind judges, checklist, draw calls): vfx-review. This skill is how to build the effect itself.
 
 ## Plan
 - Split the effect into layers (ground mark, dust, sparks, flash) and give each its own particle system, material, and test.
