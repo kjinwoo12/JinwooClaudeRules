@@ -1,0 +1,70 @@
+// Batchmode film template (film.sh's twin for when the open editor is busy, e.g. another session is using it).
+// Copy into the project's PlayMode test folder as a temporary FilmTest.cs, fill in Go(), and run it hidden with
+// -batchmode -runTests -testPlatform PlayMode (not -nographics, not -quit) in a worktree. Writes
+// $CAPTURE_DIR/$FILM_NAME/FilmCamGame_NN.png and FilmCamClose_NN.png, same layout as film.sh, so strips.py reads it.
+// Delete it before commit.
+using System.Collections;
+using System.IO;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+public class FilmTest
+{
+    const int Frames = 150;            // about 0.02 s each
+    const float CloseScale = 0.45f;    // close camera: same axis, 0.45 of the distance
+
+    // Per effect: place the subject, start the action, return where the follow target stands.
+    static Vector3 Go()
+    {
+        throw new System.NotImplementedException("place the subject and start the action");
+    }
+
+    [UnityTest]
+    public IEnumerator Film()
+    {
+        string dir = Path.Combine(System.Environment.GetEnvironmentVariable("CAPTURE_DIR"), System.Environment.GetEnvironmentVariable("FILM_NAME") ?? "film");
+        Directory.CreateDirectory(dir);
+        SceneManager.LoadScene(System.Environment.GetEnvironmentVariable("FILM_SCENE"));
+        Time.captureDeltaTime = 0.02f;
+        for (int i = 0; i < 10; i++) yield return null;   // let Start run and the follow camera settle
+
+        CinemachineCamera follow = null;
+        foreach (var v in Object.FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None))
+            if (v.Follow != null && (follow == null || v.Priority.Value > follow.Priority.Value)) follow = v;
+        Vector3 offset = follow.transform.position - follow.Follow.position;
+        Vector3 focus = Go();
+
+        var cams = new Camera[2];
+        string[] names = { "FilmCamGame", "FilmCamClose" };
+        for (int i = 0; i < 2; i++)
+        {
+            GameObject copy = Object.Instantiate(Camera.main.gameObject);   // keeps the URP camera data (post, volume mask)
+            Object.DestroyImmediate(copy.GetComponent<CinemachineBrain>());
+            Object.DestroyImmediate(copy.GetComponent<AudioListener>());
+            cams[i] = copy.GetComponent<Camera>();
+            cams[i].enabled = false;
+            cams[i].fieldOfView = follow.Lens.FieldOfView;
+            copy.transform.SetPositionAndRotation(focus + offset * (i == 0 ? 1f : CloseScale), follow.transform.rotation);
+        }
+
+        var rt = new RenderTexture(1600, 1000, 24);
+        var tex = new Texture2D(1600, 1000, TextureFormat.RGB24, false);
+        for (int n = 0; n < Frames; n++)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                cams[i].targetTexture = rt;
+                cams[i].Render();
+                cams[i].targetTexture = null;
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, 1600, 1000), 0, 0);
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(dir, names[i] + "_" + n.ToString("00") + ".png"), tex.EncodeToPNG());
+            }
+            yield return null;
+        }
+        Time.captureDeltaTime = 0f;
+    }
+}
