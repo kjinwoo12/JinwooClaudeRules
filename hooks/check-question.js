@@ -1,15 +1,18 @@
-// PreToolUse hook (PC, AskUserQuestion and wrap_up's ask): no question that already carries a recommended pick, no middle dots in the card, never ask about merging or branch cleanup, and never ask the user to click something in an app window.
+// PreToolUse hook (PC, AskUserQuestion and wrap_up's ask): no question that already carries a recommended pick, no middle dots in the card, never ask about merging, branch cleanup, commit or push, and never ask the user to click something in an app window.
 // A feature-flow step 1 interview card (AskUserQuestion with metadata.source "interview") may carry a recommended pick (user 12/7 「인터뷰할 때는 질문해도 돼」).
 const RECOMMENDED = /\(Recommended\)|추천/i;
 const MIDDLE_DOT = /[·ㆍ・]/;
 const MERGE_ASK = /머지|병합|브랜치 정리|merge/i;
 const MERGE_REASON = '머지와 브랜치 정리는 묻지 않고 한다: gh가 막히면(워크플로 PR의 workflow 권한 등) 로그인된 Chrome의 PR 페이지에서 javascript_tool로 Merge, Confirm merge를 누른다(user 12/5 「머지와 브랜치 정리는 왜 자꾸 나한테 되묻는거지」).';
-const UI_ASK = /(Chrome|크롬|창|버튼|팝업|목록).*(허용해|눌러|클릭해|재개해) 주/i;
+const COMMIT_ASK = /커밋|push|푸시/i;
+const COMMIT_REASON = '커밋과 push는 묻지 않고 한다: 일이 끝나면 바로 커밋하고 push한 뒤(팀 저장소는 평소 PR 흐름대로) 결과에 한 줄로 적는다(user 12/18 「이건 굳이 안물어봐도 되는거잖아」).';
+const UI_ASK =/(Chrome|크롬|창|버튼|팝업|목록).*(허용해|눌러|클릭해|재개해) 주/i;
 const UI_REASON = '앱 창의 버튼(허용, 재개, 확인)은 사용자에게 눌러 달라고 묻지 않고 agent-desktop으로 직접 누른다(desktop_find로 버튼을 찾아 desktop_click). 비밀번호 입력만 예외다(user 12/14 「너가 좀 그런건 직접 조작해서 허용하면 안되냐」).';
 
 function check(questions, interview = false) {
   for (const q of questions ?? []) {
     if (MERGE_ASK.test(q.question ?? '')) return MERGE_REASON;
+    if (COMMIT_ASK.test(q.question ?? '')) return COMMIT_REASON;
     if (UI_ASK.test(q.question ?? '')) return UI_REASON;
   }
   for (const q of questions ?? []) {
@@ -46,6 +49,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check([{ question: '브랜치 정리할까요?' }]));
   assert.ok(check(wrapUp({ ask: 'PR 페이지에서 머지해 주시겠어요?', actions: [{ label: '머지했어' }] })));
   assert.equal(check(wrapUp({ recap: 'PR을 머지했습니다.' })), null);
+  assert.ok(check(wrapUp({ ask: '규칙 저장소에 커밋하고 push할까요?', actions: [{ label: '커밋하고 push' }] })));
+  assert.equal(check(wrapUp({ recap: '커밋하고 push했습니다.' })), null);
   assert.ok(check([{ question: 'Chrome 다운로드 목록에서 이 파일을 재개하거나, 허용 창이 떠 있으면 허용해 주실 수 있나요?' }]));
   assert.ok(check(wrapUp({ ask: 'Chrome 팝업에서 허용을 눌러 주시겠어요?' })));
   assert.equal(check([{ question: 'Chrome에서 fmod.com에 로그인해 주실 수 있나요?' }]), null);
