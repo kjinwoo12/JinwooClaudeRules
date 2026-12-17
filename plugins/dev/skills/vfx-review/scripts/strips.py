@@ -1,6 +1,6 @@
-"""Usage: python -I strips.py <film_dir> <out_dir> <name>=<id> [<name>=<id> ...]
+"""Usage: python -I strips.py [--frames=1,2,4] <film_dir> <out_dir> <name>=<id> [<name>=<id> ...]
 Reads <film_dir>/<name>/<Cam>_<NN>.png (Cam = FilmCamGame, FilmCamClose), writes <out_dir>/strip_<id>.png
-(top row gameplay camera, bottom row close camera, 8 frames) and <out_dir>/key.json."""
+(top row gameplay camera, bottom row close camera, 8 frames; --frames picks others, e.g. a few per hit of a combo) and <out_dir>/key.json."""
 import json, os, sys
 from PIL import Image
 
@@ -8,7 +8,10 @@ FRAMES = [1, 2, 4, 6, 9, 13, 19, 28]          # stepped frames, about 0.02 s eac
 CAMS = [("FilmCamGame", 560, 350), ("FilmCamClose", 1000, 625)]  # center crop per camera
 SW, SH, GAP = 320, 200, 4
 
-film, out, pairs = sys.argv[1], sys.argv[2], dict(a.split("=") for a in sys.argv[3:])
+args = sys.argv[1:]
+if args[0].startswith("--frames="):
+    FRAMES = [int(f) for f in args.pop(0).split("=")[1].split(",")]
+film, out, pairs = args[0], args[1], dict(a.split("=") for a in args[2:])
 os.makedirs(out, exist_ok=True)
 for name, jid in pairs.items():
     rows = []
