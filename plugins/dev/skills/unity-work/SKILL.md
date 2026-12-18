@@ -9,6 +9,8 @@ description: "Unity code, scenes, prefabs, SO, tests, design work (Unity MCP, ba
 - Write client code on the PC local repo through Remote Control (RC) from the start (remote-control).
 - No PC access yet (e.g. waiting for the user's line in this thread): read and plan only. Never write client code in the cloud to carry over.
 - Use Unity MCP on the open editor (when the stdio tools see no editor, its HTTP bridge may still answer). MCP off: say once it needs turning on, never ask again. Editor closed (no `Temp/UnityLockfile`): batchmode `-batchmode -nographics -quit -logFile <path>` with `-projectPath <that folder>`. Editor open on that folder (batchmode exits on the lock): do the non-Unity steps, keep checking the bridge yourself, and continue when it answers.
+- Open editor: drive it with this skill's `scripts/` (usage line at each file's top), never rewrite such helpers in temp: `mcp.sh` (any bridge tool, or `--cs <file.cs>` to run C#), `compile.sh` (refresh, wait, print compile errors), `tests.sh` (named test methods, muted, prints summary and failures only).
+- A scene or prefab file changed outside the editor (git checkout, restore, apply, a script) while the editor has it open pops a modal dialog and the bridge stops answering: first move the editor to a scene the change does not touch, then change the file.
 - A run that needs rendering (play capture) drops only `-nographics`. Every Unity launch, from a script file too, goes through `Start-Process -WindowStyle Hidden -Wait`, never the exe called directly: a rendering batchmode run takes the user's focus otherwise (user 11/30 「포커스 가져가지말고 백그라운드로 돌려」; `hooks/block-visible-windows.js`). Few launches: one run per test platform per feature.
 - Never launch the GUI editor (a PC hook denies it). A step neither batchmode nor MCP on the open editor can do: report it.
 
@@ -20,6 +22,7 @@ description: "Unity code, scenes, prefabs, SO, tests, design work (Unity MCP, ba
 - Related tests: only the test methods that assert the changed behavior, plus tests added or edited in this PR, named one by one in `-testFilter`, one run per test platform. Never a whole fixture or a "related area" (boss, combat). A tuning-value change: only tests that assert that value's effect. The PR's test line lists the method names.
 - Full EditMode and PlayMode suites: only before a release (a release branch per git flow, project info), never per PR. Never merge past a failure called "known" or "pre-existing": fix it, or stop and report.
 - Change touches no code, scene, prefab, SO, or other asset (docs, rules, workflows only): no Unity tests.
+- Checking play behavior: first a PlayMode test that feeds real input (`InputTestFixture`) and asserts the result. An input bot or play driver only for a flow no test can assert: one run, built after the tests pass, and its temp code deleted before any test run (a bot left in `Assets` ticks during tests and fails them). Captures come from that same run.
 - Never ask the user to run tests.
 
 ## Code
