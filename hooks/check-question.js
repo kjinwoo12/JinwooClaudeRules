@@ -2,7 +2,7 @@
 // A feature-flow step 1 interview card (AskUserQuestion with metadata.source "interview") may carry a recommended pick (user 12/7 「인터뷰할 때는 질문해도 돼」).
 const RECOMMENDED = /\(Recommended\)|추천/i;
 const MIDDLE_DOT = /[·ㆍ・]/;
-const MERGE_ASK = /머지|병합|브랜치 정리|merge/i;
+const MERGE_ASK = /(?<!나)머지|병합|브랜치 정리|merge/i;
 const MERGE_REASON = '머지와 브랜치 정리는 묻지 않고 한다: gh가 막히면(워크플로 PR의 workflow 권한 등) 로그인된 Chrome의 PR 페이지에서 javascript_tool로 Merge, Confirm merge를 누른다(user 12/5 「머지와 브랜치 정리는 왜 자꾸 나한테 되묻는거지」).';
 const COMMIT_ASK = /커밋|push|푸시|\bPR\b/i;
 const COMMIT_REASON = '커밋, push, PR은 묻지 않고 한다: 찾은 문제의 수정은 팀 저장소여도 바로 PR을 올려 머지까지 하고 결과에 한 줄로 적는다(user 12/18 「이건 굳이 안물어봐도 되는거잖아」, 「올려야되면 니가 알아서 올려」).';
@@ -50,6 +50,7 @@ if (process.argv[2] === '--test') {
   assert.ok(check([{ question: 'PR을 머지할까요?' }], true));
   assert.ok(check([{ question: 'PR을 머지해 주시겠어요?', options: [{ label: '머지했어' }] }]));
   assert.ok(check([{ question: '브랜치 정리할까요?' }]));
+  assert.equal(check([{ question: '무엇부터 할까요? 나머지는 따로 진행합니다.' }], true), null);
   assert.ok(check(wrapUp({ ask: 'PR 페이지에서 머지해 주시겠어요?', actions: [{ label: '머지했어' }] })));
   assert.equal(check(wrapUp({ recap: 'PR을 머지했습니다.' })), null);
   assert.ok(check(wrapUp({ ask: '규칙 저장소에 커밋하고 push할까요?', actions: [{ label: '커밋하고 push' }] })));
