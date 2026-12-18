@@ -76,6 +76,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 기억에 기댄 내용이나 검증하지 않은 내용을 최종 답에 두지 않는다. 실행하거나 원본을 열어 검증한 뒤 보고하고, 확인할 수 없으면 「확인 못 함」과 해 본 것을 적는다 | `hooks/unverified-claim-stop.js` (Stop, 테스트 `node hooks/unverified-claim-stop.js --test`) | PC |
 | 사실처럼 단정한 문장마다 이번 턴의 도구 호출이나 답에 적힌 구체적 출처가 있는지 대조한다. 없으면 검증하고 다시 보고한다 | Stop 에이전트 훅(`.claude/settings.local.json`의 `type: agent`)이 `hooks/turn-evidence.js`로 턴 기록을 읽어 판정 (테스트 `node hooks/turn-evidence.js --test`) | PC |
 | 최종 답에 남은 일, 확인 요청, 「원하시면」, 「추후」, 「보내 주시면」 같은 다음 메시지 요청을 남기지 않고 지금 끝까지 처리한다. 사용자만 정할 결정은 결정 카드로 묻는다 | `hooks/no-leftover-stop.js` (Stop과 SubagentStop, 서브에이전트 보고도 검사, 테스트 `node hooks/no-leftover-stop.js --test`) | PC |
+| 커밋하면 같은 턴에 바로 푸시한다. 원격에 없는 커밋이 남아 있으면 세션을 멈추지 않는다(한 번 막음) | `hooks/unpushed-stop.js` (Stop, 테스트 `node hooks/unpushed-stop.js --test`) | PC |
 | 교육 자료 저장소에서 「과목 문서 사진 찍기」는 장의 빈 그림 자리 `![설명]()`를 캡처로 채우라는 뜻이다. 문서 자체를 찍지 않는다 | `projects/sbs-education-docs/hooks/figure-ask-context.js` (UserPromptSubmit, 과목별 빈 그림 수를 붙임, 테스트 `node projects/sbs-education-docs/hooks/figure-ask-context.js --test`) | PC |
 | 강의 덱은 이미 있으면 `update_presentation`으로 그 덱을 고치고, 새 파일로 다시 빌드해 올리지 않는다. 새 덱은 `search_files`로 찾아 없을 때만 올린다 | `projects/sbs-education-docs/hooks/block-new-deck.js` (Drive create_file, 테스트 `node projects/sbs-education-docs/hooks/block-new-deck.js --test`) | PC |
 | 참고 영상이나 이미지와 닮았다고 보고할 때는 같은 구도의 나란히 비교 이미지를 붙인다 | `hooks/reference-match-stop.js` (Stop, 테스트 `node hooks/reference-match-stop.js --test`) | PC |
