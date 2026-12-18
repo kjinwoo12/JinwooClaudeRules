@@ -51,5 +51,6 @@ Where textures come from: asset-sourcing. References, start/middle/end captures,
 ## Look check
 - Capture with a temporary PlayMode test that loads the gameplay scene, teleports the player (`Physics.SyncTransforms` after), starts the action directly, and writes PNGs at the start, middle, and end to a folder from an env var. No `WaitForEndOfFrame` in batchmode; render the camera to a RenderTexture.
 - Capture on a slope and on flat ground, with the bright floor. Zoom crops for edges.
+- Open the captures yourself before reporting or planning the next change, also when a subagent built or filmed the effect (vfx-review 「Judge blind」).
 - Delete the temporary capture tests and editor wiring scripts before commit; the code-rule tests flag their literals.
 - PR: candidates sheet, before/after captures, measured edge radius, and every tuning value left open (strength, reach, edge wobble) under the open-design-values heading.

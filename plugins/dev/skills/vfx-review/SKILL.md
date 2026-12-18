@@ -42,8 +42,9 @@ vfx-work builds the effect (layers, textures from the local image models, ground
 ## 4. Judge blind
 - `scripts/strips.py` builds one strip per candidate (top row gameplay camera, bottom row close, 8 frames) under neutral letter ids, and writes the key next to it.
 - Two fresh general-purpose subagents per round, in parallel. Each gets the strip paths, the game context (camera, where the attacker is, the color language), and the rubric: readability /10 (reads at gameplay distance, punchy timing, doesn't hide characters, right color meaning) and art /10 (painted vs procedural, light, spark motion, impact shape, color), plus the mark-down list above. Tell them to open no other files and to reply only in JSON: per-candidate scores, the biggest fault, the next change.
+- Open every strip yourself (Read the PNG) and write down what you see, its faults, and the change you would make. The judges are a second read that is not anchored on yours; a score or a worker's report is not a look, and the next step is your call (user 12/18 「너가 시키고 끝내지 말고, 결과물을 네가 좀 본 다음에 어떻게 할지 판단 좀 해봐」; `hooks/vfx-seen-stop.js`).
 - Keep the lower judge's score. Judges drift ±1, so put the previous best in each round as a calibration strip.
-- The faults both judges name are the next round's work list. Stop when a round gains nothing, and say what it would take, usually painted textures or a modelled hero element.
+- The next round's work list is the faults both judges name that you can also see in the strip, plus the ones you saw and they missed; drop a fault you cannot find in the frames and say so. Stop when a round gains nothing, and say what it would take, usually painted textures or a modelled hero element.
 
 ## 5. Measure
 - Draw calls: `UnityEditor.UnityStats.drawCalls` and `setPassCalls` (Unity 6 has no `batches`). Manual `cam.Render()` is not counted, and ProfilerRecorder read 0 in a stepped, paused editor. Move `Camera.main` onto the shot and set the effect state, then `EditorApplication.QueuePlayerLoopUpdate()` and `InternalEditorUtility.RepaintAllViews()`. Wait about 1.5 s and read the stats in a second call. Diff with and without the effect.
@@ -51,4 +52,4 @@ vfx-work builds the effect (layers, textures from the local image models, ground
 - Static checks: system count, burst total, `maxParticles` sum, materials, realtime lights, `useUnscaledTime`.
 
 ## Report
-Lead with the score table (version, both judges, lower kept, rubric named), then the before/after strip sent inline, the measurements, the open faults in the judges' words, and what is not wired or committed.
+Lead with the score table (version, both judges, lower kept, rubric named) and your own read of the strip in one or two lines, then the before/after strip sent inline, the measurements, the open faults in the judges' words, and what is not wired or committed.
