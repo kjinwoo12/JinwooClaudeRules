@@ -32,5 +32,5 @@ print(r.get('status'), json.dumps(res.get('summary'), ensure_ascii=True))
 for t in sorted(res.get('results') or [], key=lambda t: -(t.get('durationSeconds') or 0))[:8]:
     if (t.get('durationSeconds') or 0) >= 3: print('SLOW', round(t['durationSeconds'], 1), t.get('name'))
 bad=[t for t in (res.get('failed_tests') or res.get('results') or []) if t.get('state','Failed')!='Passed']
-for t in bad: print('FAIL', t.get('full_name') or t.get('name'), '|', (t.get('message') or '')[:500].replace('\r',' ').replace('\n',' ').encode('ascii','backslashreplace').decode())
+for t in bad: print('FAIL', t.get('full_name') or t.get('name'), '|', ((t.get('message') or '')[:500] + ' @ ' + (t.get('stackTrace') or t.get('stack_trace') or '')[:500]).replace('\r',' ').replace('\n',' ').encode('ascii','backslashreplace').decode())
 sys.exit(1 if bad or r.get('status')!='succeeded' else 0)"
