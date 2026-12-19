@@ -80,7 +80,7 @@ PC 설정 파일(`F:\git\ProjectGilOrganization\.claude\settings.local.json`)의
 | 개편한 챕터는 연습문제 25개(15/7/3)와 정답을 갖추고 메타 문구를 쓰지 않으며, 못 찍은 그림은 주석이 아니라 `![설명]()`으로 둔다, 가입이나 로그인 절차를 그림으로 설명하지 않는다 | 교육 자료 저장소 `.githooks/check-lecture.ps1` (pre-commit) | 교육 자료 저장소 |
 | 이 세션이 체크아웃한 브랜치를 다른 작업이 바꿔 놓은 폴더에서는 커밋, push, 브랜치 전환을 하지 않고 빈 풀 워크트리로 옮긴다 | `hooks/check-git.js` (테스트 `node --test hooks/tests/check-git.test.js`) | 클라우드, PC |
 | git과 gh는 저장소 주인 계정으로 실행한다(다른 계정 저장소면 git 자격 증명 사용자명을 정하고 gh 계정을 바꾼다) | `hooks/switch-git-account.js` (연결: `~/.claude/settings.json`, 테스트 `node hooks/switch-git-account.js --test`) | PC |
-| 에디터 노이즈와 오디오 끄기(`m_DisableAudio: 1`)를 커밋하지 않는다 | `hooks/check-git.js` | PC |
+| 에디터 노이즈와 오디오 끄기(`m_DisableAudio: 1`, FMOD `NOSOUND`)를 커밋하지 않는다 | `hooks/check-git.js` | PC |
 | 팀이 보는 GitHub 글에 claude.ai 링크, 물결 취소선을 넣지 않는다 | `hooks/check-github-text.js` | 클라우드, PC |
 | 교육 자료 학습 문서에 취소선을 넣지 않는다(범위 `~`는 `\~`) | 교육 자료 저장소 `.githooks/pre-commit` → `.githooks/check-strikethrough.ps1` | 교육 자료 커밋 |
 | AI 리뷰 지적을 고치지 않고 PR을 열지 않는다(사용자 결정, 오탐만 예외) | `hooks/check-github-text.js` | 클라우드, PC |
@@ -95,7 +95,7 @@ PC 설정 파일(`F:\git\ProjectGilOrganization\.claude\settings.local.json`)의
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
 | 열린 에디터의 Unity 테스트는 테스트 메서드 이름을 하나씩 대서 돌린다. 스위트, 네임스페이스, 픽스처 통째 실행은 릴리스(`--release`)가 아니면 거부한다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (스크립트가 스스로 거부) | PC |
 | 작업 브랜치에서 이미 통과한 Unity 테스트는 다시 돌리지 않는다(user 12/19). 그 뒤 수정이 검사 내용을 바꿨을 때만 `--again`으로 돌린다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (통과 기록은 저장소 git 폴더의 `unity-tests-passed`, 스크립트가 스스로 거부) | PC |
-| Unity 테스트 실행(EditMode, PlayMode)은 소리를 끄고 한다. 실행 명령이나 그 스크립트에 Unity 소리와 FMOD 출력을 끄는 단계가 없으면 막는다 | `hooks/unity-playmode-silent.js` (Bash, PowerShell의 테스트 실행, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
+| Unity 테스트 실행(EditMode, PlayMode)은 소리를 끄고 한다. 닫힌 폴더는 `batch.ps1`, 열린 에디터는 `tests.sh`가 알아서 끄고 되돌린다. 실행 명령이나 그 스크립트에 Unity 소리와 FMOD 출력을 끄는 단계가 없으면 막는다 | `plugins/dev/skills/unity-work/scripts/batch.ps1`, `tests.sh`, `hooks/unity-playmode-silent.js` (Bash, PowerShell, Unity MCP run_tests, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `projects/project-gil/hooks/check-build-path.js` | PC |
 | 작업 파일과 프로젝트는 작업 폴더의 `temp\`에 만든다(드라이브 루트 `_` 폴더, AppData의 temp와 scratchpad 금지. 읽기는 허용) | `hooks/check-work-path.js` (Bash, PowerShell, Write, 테스트 `node hooks/check-work-path.js --test`) | PC |
 | 실패한 테스트는 제품을 고쳐 통과시킨다. 이미 있는 Assert, 테스트 값, 테스트 이름을 바꾸거나 지우려면 먼저 작업 폴더 `temp/test-change-reason.txt`에 「테스트 변경 근거:」로 시작해 테스트 파일 이름과 근거를 쓴다(30분 유효). 테스트 파일은 셸로 고치지 않는다 | `hooks/test-weaken-guard.js` (Edit, Write, Bash, PowerShell, 테스트 `node hooks/test-weaken-guard.js --test`) | PC |

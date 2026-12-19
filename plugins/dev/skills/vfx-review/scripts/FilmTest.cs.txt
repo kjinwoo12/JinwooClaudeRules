@@ -1,6 +1,6 @@
 // Batchmode film template (film.sh's twin for when the open editor is busy, e.g. another session is using it).
-// Copy into the project's PlayMode test folder as a temporary FilmTest.cs, fill in Go(), and run it hidden with
-// -batchmode -runTests -testPlatform PlayMode (not -nographics, not -quit) in a worktree. Writes
+// Copy into the project's PlayMode test folder as a temporary FilmTest.cs, fill in Go(), and run it in a worktree with
+// unity-work's scripts/batch.ps1 -Mode play (hidden, silent). Writes
 // $CAPTURE_DIR/$FILM_NAME/FilmCamGame_NN.png and FilmCamClose_NN.png, same layout as film.sh, so strips.py reads it.
 // Delete it before commit.
 using System.Collections;

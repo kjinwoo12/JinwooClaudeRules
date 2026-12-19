@@ -15,4 +15,5 @@ for i in $(seq 1 40); do s=$($R $T/nudge.cs); [[ $s == *playing=True* ]] && brea
 a=(); for i in $(seq 1 10); do a+=($D/film_step.cs); done; $R "${a[@]}" | tail -1
 $R $D/film_cams.cs "$4"
 a=(); for i in $(seq 1 $3); do a+=($D/film_frame.cs); done; $R "${a[@]}" | tail -1
+$R $D/film_unmute.cs
 rm -rf $T
