@@ -7,7 +7,7 @@ const MIDDLE_DOT_MSG = '가운뎃점(·)은 쓰지 않는다. 쉼표나 와/과�
 const RECOMMENDED = /\(추천\)|\(Recommended\)|추천(합니다|드립니다|은|안은|하는 건)/i;
 const RECOMMEND_MSG = '추천안이 있는 질문은 하지 않는다: 추천안으로 정하고 끝까지 만든 뒤, 고른 것과 이유를 결과 보고(PR이면 「기획 확인 필요」)에 한 줄로 적는다(user 12/6 「추천이면 추천대로 알아서 끝까지 만들면 안되냐」).';
 
-// A line that says what was tried: 「확인 못 함」 or 「못 했다」 with this on the same line is an honest report, not a leftover.
+// Words that show something was tried; a stop passes only when a user-only block and this are on the same line (no-leftover-stop).
 const TRIED = /(찾아|검색|열어|읽어|돌려|실행|시도|조회|해 ?봤|써 ?봤|봤지만|봤는데|했지만|했으나|없었|실패|거부)/;
 
 function lastAssistantText(transcript, { handback = false } = {}) {
