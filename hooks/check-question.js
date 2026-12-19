@@ -1,7 +1,7 @@
 // PreToolUse hook (PC, AskUserQuestion and wrap_up's ask): no question that already carries a recommended pick, no middle dots in the card, never ask about merging, branch cleanup, commit, push or a PR, and never ask the user to click something in an app window, and no separate spec-approval card once the interview is done.
 // A feature-flow step 1 interview card (AskUserQuestion with metadata.source "interview") may carry a recommended pick (user 12/7 「인터뷰할 때는 질문해도 돼」).
 const RECOMMENDED = /\(Recommended\)|추천/i; // cards: any 추천 counts
-const { MIDDLE_DOT, MIDDLE_DOT_MSG, RECOMMEND_MSG } = require('./lib/shared');
+const { MIDDLE_DOT, MIDDLE_DOT_MSG, RECOMMEND_MSG, USER_ONLY, USER_ONLY_MSG } = require('./lib/shared');
 const MERGE_ASK = /(?<!나)머지|병합|브랜치 정리|merge/i;
 const MERGE_REASON = '머지와 브랜치 정리는 묻지 않고 한다: gh가 막히면(워크플로 PR의 workflow 권한 등) 로그인된 Chrome의 PR 페이지에서 javascript_tool로 Merge, Confirm merge를 누른다(user 12/5 「머지와 브랜치 정리는 왜 자꾸 나한테 되묻는거지」).';
 const COMMIT_ASK = /커밋|push|푸시|\bPR\b/i;
@@ -26,6 +26,7 @@ function check(questions, interview = false) {
     if (!interview && texts.some(t => RECOMMENDED.test(t ?? ''))) {
       return RECOMMEND_MSG;
     }
+    if (!interview && !texts.some(t => USER_ONLY.test(t ?? ''))) return USER_ONLY_MSG;
   }
   return null;
 }
@@ -42,7 +43,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check(card('그대로 둔다 (추천)')));
   assert.ok(check(card('설정 창에 넣는다 (Recommended)')));
   assert.ok(check(card('설정 창', { question: '추천은 A인데 어떻게 할까요?' })));
-  assert.equal(check(card('지금 키 유지')), null);
+  assert.ok(check(card('지금 키 유지')), 'a card must say which user-only decision it is');
+  assert.equal(check(card('지금 키 유지', { question: '기획 값: 마우스 이동 키를 어떻게 할까요?' })), null);
   assert.ok(check(card('설정 창', { question: '기술은 Shift·E·Q로 할까요?' })));
   assert.equal(check(undefined), null);
   assert.equal(check(card('팔꿈치 (추천)'), true), null);
@@ -61,7 +63,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check([{ question: '위 공지 게시판 기획대로 만들까요?', options: [{ label: '이대로 만들기' }] }]));
   assert.ok(check(wrapUp({ ask: '기획 승인할까요?' })));
   assert.equal(check([{ question: '공지에 댓글도 넣을까요?' }], true), null);
-  assert.equal(check([{ question: 'Chrome에서 fmod.com에 로그인해 주실 수 있나요?' }]), null);
+  assert.equal(check([{ question: '비밀번호가 필요해서: Chrome에서 fmod.com에 로그인해 주실 수 있나요?' }]), null);
+  assert.ok(check([{ question: '어느 쪽으로 할까요?', options: [{ label: 'A' }, { label: 'B' }] }]));
   console.log('ok');
   process.exit(0);
 }

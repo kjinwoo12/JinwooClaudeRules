@@ -6,7 +6,7 @@ tools: Read, Glob, Grep, Bash
 
 # Claude Automation Recommender
 
-(Copied from anthropics/claude-plugins-official claude-code-setup 1.0.0 (commit 6985b2d), Apache-2.0, see ../../LICENSE. Changes: this note only. Where the body says `.claude/skills`, `.claude/settings.json`, or "users implement": skills, hooks, and rules go in the rules repo per general.md 「One source for rules」, and Claude builds what the user picks.)
+(Copied from anthropics/claude-plugins-official claude-code-setup 1.0.0 (commit 6985b2d), Apache-2.0, see ../../LICENSE. Changes: this note only. Where the body says `.claude/skills`, `.claude/settings.json`, or "users implement": skills, hooks, and rules go in the rules repo per general.md 「Changing these rules」, and Claude builds what the user picks.)
 
 Analyze codebase patterns to recommend tailored Claude Code automations across all extensibility options.
 

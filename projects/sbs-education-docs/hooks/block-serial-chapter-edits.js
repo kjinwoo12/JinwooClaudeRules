@@ -1,4 +1,4 @@
-// PreToolUse hook (Edit|Write): the thread itself edits at most one chapter file (docs/<course>/NN-*.md) per session; more chapters go to one subagent each (dev:doc-fanout; user 12/7 「문서 수정할 때 자꾸 서브 에이전트 안쓰고 하나씩 처리하니까 스킬로 만들어」). Subagent calls carry agent_id and pass.
+// PreToolUse hook (Edit|Write): the thread itself edits at most one chapter file (docs/<course>/NN-*.md) per session; more chapters go to one subagent each (dev:lecture (doc-fanout); user 12/7 「문서 수정할 때 자꾸 서브 에이전트 안쓰고 하나씩 처리하니까 스킬로 만들어」). Subagent calls carry agent_id and pass.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -10,7 +10,7 @@ function check(input, seen) {
   const file = (input.tool_input?.file_path ?? '').replace(/\\/g, '/').toLowerCase();
   if (!CHAPTER.test(file)) return null;
   if (seen.length === 0 || seen.includes(file)) { if (!seen.includes(file)) seen.push(file); return null; }
-  return `장 문서를 스레드가 하나씩 고치지 않는다(이미 고친 장: ${path.basename(seen[0])}). 장마다 서브에이전트 하나를 한 번에 띄운다: JinwooClaudeRules/plugins/dev/skills/doc-fanout/SKILL.md`;
+  return `장 문서를 스레드가 하나씩 고치지 않는다(이미 고친 장: ${path.basename(seen[0])}). 장마다 서브에이전트 하나를 한 번에 띄운다: JinwooClaudeRules/plugins/dev/skills/lecture/SKILL.md`;
 }
 
 if (process.argv[2] === '--test') {
