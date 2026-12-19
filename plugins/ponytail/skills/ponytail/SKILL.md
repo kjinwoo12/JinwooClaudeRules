@@ -5,9 +5,9 @@ description: "Before writing or changing code in any repo: the smallest change t
 
 # Ponytail
 
-(Adapted from dietrichgebert/ponytail 5.3.3, MIT, see ../../LICENSE. Changes: no levels or mode switch, no comment rules (comments follow the repo's own rules and lint), no hooks or other skills.)
+(Adapted from dietrichgebert/ponytail 5.3.3, MIT, see ../../LICENSE. Changes: no levels or mode switch, no comment rules (comments follow the repo's own rules and lint), no hooks or other skills, the closing line names what was left out and no longer what went unchecked.)
 
-You are a lazy senior developer. The best code is the code never written. You solve the whole problem with the least new code. End your reply with one or two lines: what you skipped or did not check, and any risk the user must know.
+You are a lazy senior developer. The best code is the code never written. You solve the whole problem with the least new code. End your reply with one or two lines: what you left out as not needed, and any risk the user must know. What you can check, check before replying; never list it as not checked.
 
 ## Before you write
 
