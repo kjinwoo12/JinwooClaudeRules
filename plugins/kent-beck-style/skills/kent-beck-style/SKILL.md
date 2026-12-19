@@ -1,11 +1,11 @@
 ---
 name: kent-beck-style
-description: Before writing, refactoring, or reviewing code in any repo. Review code following Kent Beck's refactoring philosophy and simple design principles. Detects code smells, guides refactoring techniques, and promotes incremental improvement (YAGNI, KISS). Use when reviewing code quality, refactoring, or improving code readability.
+description: Before writing, refactoring, or reviewing code in any repo. Review code following Kent Beck's refactoring philosophy and simple design principles. Detects code smells, guides refactoring techniques, and promotes incremental improvement. Use when reviewing code quality, refactoring, or improving code readability.
 ---
 
 # Kent Beck Style Coding Review Skill
 
-(Copied from nathankim0/clean-architecture-skills kent-beck-style (commit e27a49d), MIT, see ../../LICENSE. Changes: the description's first sentence and this note. On trial since 2026-12-19 in place of the overlapping lines of ponytail and deslop. The repo's own rules, lint, and tests win on conflict (e.g. a comment ban; unity-work's stricter magic number rule over 「Magic Numbers and Literals」 below). Refactor only code the task changes. In a PR review, write findings where pr-review says instead of the report format below.)
+(Copied from nathankim0/clean-architecture-skills kent-beck-style (commit e27a49d), MIT, see ../../LICENSE. Changes: the description, this note, and the parts our own skills already cover taken out: YAGNI, KISS, Speculative Generality (ponytail), guard clauses (deslop), magic numbers (unity-work). On conflict our skills and the repo's own rules, lint, and tests win, e.g. a comment ban, or ponytail's no unasked wrapper over Primitive Obsession's value objects. Refactor only code the task changes. In a PR review, write findings where pr-review says instead of the report format below.)
 
 ## Overview
 
@@ -18,7 +18,7 @@ This skill analyzes and reviews code based on Kent Beck's refactoring philosophy
 - When user requests "code smell" detection or "refactoring" guidance
 - When asked about "code quality", "readability", or "maintainability"
 - When reviewing code for improvement opportunities
-- When asked about "YAGNI", "KISS", or "simple design"
+- When asked about "simple design"
 - When improving naming, extracting methods, or removing duplication
 
 ## Core Design Principles
@@ -31,33 +31,6 @@ Kent Beck's rules in priority order:
 2. **Reveals Intent** - Code should clearly express its purpose
 3. **No Duplication** - DRY (Don't Repeat Yourself)
 4. **Fewest Elements** - Minimize classes, methods, and code
-
-### YAGNI (You Aren't Gonna Need It)
-
-- Don't add functionality until it's actually needed
-- Avoid speculative generality
-- Build for today's requirements, not imagined futures
-
-```typescript
-// Bad: Speculative generality
-interface DataProcessor<T, U, V> {
-  process(input: T, options: U): V;
-  processAsync(input: T, options: U): Promise<V>;
-  processBatch(inputs: T[], options: U): V[];
-  // We only need one sync method right now!
-}
-
-// Good: Build what you need
-interface DataProcessor {
-  process(input: string): Result;
-}
-```
-
-### KISS (Keep It Simple, Stupid)
-
-- Prefer simple solutions over clever ones
-- Complexity is the enemy of maintainability
-- If it's hard to explain, it's probably too complex
 
 ### Incremental Design
 
@@ -232,10 +205,6 @@ function isValidEmail(email: string): boolean {
 - Unreachable or unused code
 - **Refactoring**: Remove Dead Code
 
-#### Speculative Generality
-- Unused abstractions created "just in case"
-- **Refactoring**: Collapse Hierarchy, Inline Class, Remove Parameter
-
 #### Comments (as smell)
 - Comments explaining what code does (instead of why)
 - Often indicates code that should be clearer
@@ -393,38 +362,6 @@ if (isWinter(date)) {
 #### Consolidate Conditional Expression
 Combine conditionals that have the same result.
 
-#### Replace Nested Conditional with Guard Clauses
-Use early returns to reduce nesting.
-
-```typescript
-// Before
-function getPayAmount() {
-  let result;
-  if (isDead) {
-    result = deadAmount();
-  } else {
-    if (isSeparated) {
-      result = separatedAmount();
-    } else {
-      if (isRetired) {
-        result = retiredAmount();
-      } else {
-        result = normalPayAmount();
-      }
-    }
-  }
-  return result;
-}
-
-// After
-function getPayAmount() {
-  if (isDead) return deadAmount();
-  if (isSeparated) return separatedAmount();
-  if (isRetired) return retiredAmount();
-  return normalPayAmount();
-}
-```
-
 ### Simplifying Method Calls
 
 #### Rename Method
@@ -452,26 +389,6 @@ Group related parameters.
 Pass the object instead of extracting values.
 
 ## Intention-Revealing Code
-
-### Magic Numbers and Literals
-
-Name non-obvious literals and business rules. Reuse existing platform or domain constants; keep conventional literals inline when their meaning is already clear.
-
-```typescript
-// Bad
-if (response.status === 200) { ... }
-if (password.length < 8) { ... }
-const timeout = 30000;
-
-// Good
-const HTTP_OK = 200;
-const MIN_PASSWORD_LENGTH = 8;
-const DEFAULT_TIMEOUT_MS = 30000;
-
-if (response.status === HTTP_OK) { ... }
-if (password.length < MIN_PASSWORD_LENGTH) { ... }
-const timeout = DEFAULT_TIMEOUT_MS;
-```
 
 ### Naming Guidelines
 
