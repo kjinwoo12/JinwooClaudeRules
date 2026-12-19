@@ -64,6 +64,17 @@ test('this session\'s own flagged switch, detach, and rename keep its record', (
   assert.ok(!denied(dir, session, 'git push origin feature/4-again'));
 });
 
+test('git -C with a Git Bash drive path (/f/...) is checked and recorded like the Windows path', { skip: process.platform !== 'win32' }, () => {
+  const { dir, git } = repo();
+  const bashDir = dir.replace(/^([a-z]):/i, (_, drive) => `/${drive.toLowerCase()}`).replace(/\\/g, '/');
+  const session = `s-${Date.now()}-bash-path`;
+  assert.ok(denied(os.tmpdir(), session, `git -C ${bashDir} commit -m x`));
+  assert.ok(!denied(dir, session, 'git checkout -q develop'));
+  assert.ok(!denied(os.tmpdir(), session, `git -C ${bashDir} checkout -q -b feature/1-mine`));
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git commit -m x'));
+});
+
 test('a switch chained before push in one command neither denies itself nor leaves a record when denied', () => {
   const { dir, git } = repo();
   const session = `s-${Date.now()}-chain`;

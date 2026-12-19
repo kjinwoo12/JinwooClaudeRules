@@ -74,7 +74,7 @@ process.stdin.on('end', () => {
   const branches = readBranches();
   const updates = {};
   for (const [, dirArg, sub, rest] of command.matchAll(GIT)) {
-    const dir = dirArg ? path.resolve(cwd ?? '.', unquote(dirArg)) : cwd;
+    const dir = dirArg ? path.resolve(cwd ?? '.', unquote(dirArg).replace(/^\/([a-z])(?=\/|$)/i, '$1:')) : cwd;
     if (sub === 'rebase' || (sub === 'pull' && /--rebase\b|\s-r\b/.test(rest))) deny('rebase하지 않는다. 원격이 앞서면 pull(merge)한다.');
     if (sub === 'clean' && !/\s(-n|--dry-run)\b/.test(rest)) deny('git clean은 쓰지 않는다. 추적 안 되는 파일은 목록으로 보고하고, 노이즈는 그 경로만 지운다.');
     if (sub === 'stash' && !/^\s+(list|show)\b/.test(rest)) deny('stash하지 않는다. 노이즈는 git restore로 버리고, 남의 작업은 그대로 둔다(unity-editor-noise).');
