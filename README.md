@@ -43,6 +43,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 새 소리 파일은 출처를 적고, 코드로 소리를 합성하지 않는다 | 팀 저장소 repo-lint.js 「저장소 규칙 검사」 (#416) | 팀 저장소 PR |
 | 한 클래스가 필드 값으로 다른 동작을 갈라 쓰지 않는다(하드 플래그) | 팀 저장소 docs/REVIEW.md AI 리뷰 항목 (#310) | 팀 저장소 PR |
 | 현재 계획이나 요청보다 나은 설계, 방법, 값, 도구가 보이면 사용자가 말하기 전에 먼저 이유와 함께 꺼낸다. 사용자가 말한 뒤에야 동의하지 않는다. 지적받으면 사과를 늘어놓지 않고 바로 반영한다 | `hooks/propose-first.js` (UserPromptSubmit, 매 턴 짧게 알림, 테스트 `node hooks/propose-first.js --test`) | 클라우드, PC |
+| 세션 안에서 Claude Code CLI(`claude`, `claude -p`)를 띄워 확인하거나 일을 맡기지 않는다. 새 세션이 필요하면 멈추고 보고에 「새 세션 필요」를 적어 앱이 만들게 한다 | `hooks/block-nested-claude.js` (PreToolUse Bash, PowerShell, 막기, 테스트 `node hooks/block-nested-claude.js --test`) | 클라우드, PC |
 | 세션을 시작할 때마다 caveman, ponytail, kent-beck-style, claude-code-setup을 켠다 | `hooks/default-skills.js` (SessionStart) | 클라우드, PC |
 | 프로젝트 밖 CLAUDE.md import(규칙 junction)가 승인되지 않아 `general.md`, `info.md` 없이 도는 세션을 만들지 않는다(앱은 승인 창을 띄우지 않는다). 미승인이면 `~/.claude.json`에 승인을 쓰고 이번 세션에 규칙을 직접 읽으라고 알린다 | `hooks/import-approval.js` (SessionStart, 테스트 `node hooks/import-approval.js --test`) | PC |
 | rebase, `git clean`, `git stash`를 쓰지 않는다 | `hooks/check-git.js` | 클라우드, PC |
