@@ -5,7 +5,7 @@ description: Before writing, refactoring, or reviewing code in any repo. Review 
 
 # Kent Beck Style Coding Review Skill
 
-(Copied from nathankim0/clean-architecture-skills kent-beck-style (commit e27a49d), MIT, see ../../LICENSE. Changes: the description's first sentence and this note. On trial since 2026-12-19 in place of the overlapping lines of ponytail, deslop, and unity-work. The repo's own rules, lint, and tests win on conflict (e.g. a comment ban, magic number tests). Refactor only code the task changes. In a PR review, write findings where pr-review says instead of the report format below.)
+(Copied from nathankim0/clean-architecture-skills kent-beck-style (commit e27a49d), MIT, see ../../LICENSE. Changes: the description's first sentence and this note. On trial since 2026-12-19 in place of the overlapping lines of ponytail and deslop. The repo's own rules, lint, and tests win on conflict (e.g. a comment ban; unity-work's stricter magic number rule over 「Magic Numbers and Literals」 below). Refactor only code the task changes. In a PR review, write findings where pr-review says instead of the report format below.)
 
 ## Overview
 

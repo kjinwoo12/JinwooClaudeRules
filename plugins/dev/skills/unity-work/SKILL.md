@@ -26,7 +26,7 @@ description: "Unity code, scenes, prefabs, SO, tests, design work (Unity MCP, ba
 - Never ask the user to run tests.
 
 ## Code
-- No hardcoding: tunable values in SerializeField or SO.
+- No hardcoding: tunable values in SerializeField or SO, other fixed values as named constants. No magic numbers.
 - No runtime bootstrap.
 - Structure (team repo CONTRIBUTING 「코드 구조」): no hard flags: a field must not switch one class between behaviors (e.g. player vs boss); split by subclass or composition, SOLID. Data traits and option bools are fine. Logic and visual fully apart: new or cleaned logic goes into the logic assembly (state and rules only), which tells visuals what happened by GameplayTag cues; visuals listen and never change logic state. Fixed dependencies via VContainer injection or inspector, never Find or another object's GetComponent; runtime targets (hit, collision) via TryGetComponent. A refactor PR passes the existing PlayMode tests unedited.
 - Code-rule tests that enforce these (project info): fix the code, never loosen the test.
