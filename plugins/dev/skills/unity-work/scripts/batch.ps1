@@ -65,5 +65,6 @@ if (Test-Path $results) {
     $text = $_.SelectSingleNode("failure/message").InnerText
     "FAIL $($_.fullname): $($text.Substring(0, [Math]::Min(350, $text.Length)))"
   }
+  if ($x.'test-run'.total -eq "0") { "no test matched: $Arg"; exit 1 }
 }
 exit $p.ExitCode
