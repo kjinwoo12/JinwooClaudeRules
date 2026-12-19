@@ -65,6 +65,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | Unity MCP 스크린샷은 저장소에 두지 않고 `temp/screenshots/<저장소>`로 옮긴다 | `hooks/move-unity-screenshots.js` (PostToolUse) | PC |
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
 | 열린 에디터의 Unity 테스트는 테스트 메서드 이름을 하나씩 대서 돌린다. 스위트, 네임스페이스, 픽스처 통째 실행은 릴리스(`--release`)가 아니면 거부한다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (스크립트가 스스로 거부) | PC |
+| 작업 브랜치에서 이미 통과한 Unity 테스트는 다시 돌리지 않는다(user 12/19). 그 뒤 수정이 검사 내용을 바꿨을 때만 `--again`으로 돌린다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (통과 기록은 저장소 git 폴더의 `unity-tests-passed`, 스크립트가 스스로 거부) | PC |
 | Unity PlayMode 테스트 실행은 소리를 끄고 한다. 실행 명령이나 그 스크립트에 소리 끄기 단계가 없으면 막는다 | `hooks/unity-playmode-silent.js` (Bash, PowerShell의 PlayMode 실행, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `projects/project-gil/hooks/check-build-path.js` | PC |
 | 작업 파일과 프로젝트는 작업 폴더의 `temp\`에 만든다(드라이브 루트 `_` 폴더, AppData의 temp와 scratchpad 금지. 읽기는 허용) | `hooks/check-work-path.js` (Bash, PowerShell, Write, 테스트 `node hooks/check-work-path.js --test`) | PC |
