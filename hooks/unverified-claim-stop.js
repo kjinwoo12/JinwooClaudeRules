@@ -1,5 +1,5 @@
 // PC Stop hook: the final answer's claims rest on what this turn checked. One hook for what used to be three
-// (unverified-claim, hard-claim, unbacked-judgment), so a stop gets one block with every reason, not three in a row.
+// (unverified-claim, hard-claim, unbacked-judgment): one process, one shared transcript reader, one message per stop.
 // - memory or unchecked claims, or 「확인 못 함」 without what was tried (user 12/14 「기억에 의존하지 말고 검증하도록 훅 걸어놔」, 12/19 「확인 안 한 것 이거는 또 지침 어긴거 아니냐」)
 // - "hard / impossible" without what was tried (user 12/6 「섣불리 어렵다고 판단하지 말고 어려우면 방법을 찾아」)
 // - "common / standard / fine" without a source, or a claim about a code file the session never opened (user 12/13 「판단에는 반드시 객관적인 근거가 있어야 한다」, 12/19 「왜 잘못설명하지?」)
