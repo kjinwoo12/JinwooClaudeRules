@@ -58,7 +58,7 @@ A worker knows nothing of the conversation; the brief is all it has. Every brief
 - Goal of the part and its done criteria: the plan's tasks for this part, copied in.
 - Scope: the folders or files it may create or edit, nothing else.
 - The contract files to read.
-- Rule files to read first, by path: ponytail, and unity-work in a Unity repo.
+- Rule files to read first, by path: ponytail, kent-beck-style, and unity-work in a Unity repo.
 - Limits:
   - No moving, renaming, or deleting an existing file: a moved script loses its `.meta` GUID and breaks scene and prefab references.
   - No change to a contract signature.
