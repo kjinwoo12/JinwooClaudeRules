@@ -11,7 +11,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const LOG = path.join(os.tmpdir(), 'claude-gate-log.tsv');
-const CTX = /^mcp__plugin_context-mode_context-mode__ctx_(execute|batch_execute|execute_file)$/;
+const CTX = /^mcp__plugin_context-mode_context-mode__ctx_(execute|batch)$/;
 
 function options(argv) {
   const o = { event: argv[0], where: 'pc' };
@@ -123,6 +123,9 @@ if (process.argv[2] === '--test') {
   assert.equal(deny?.hookSpecificOutput?.permissionDecision, 'deny');
   const viaCtx = preToolUse(o, { tool_name: 'mcp__plugin_context-mode_context-mode__ctx_execute', tool_input: { language: 'shell', code: 'git stash' }, cwd: __dirname, session_id: 't' });
   assert.equal(viaCtx?.hookSpecificOutput?.permissionDecision, 'deny');
+  const viaBatch = preToolUse(o, { tool_name: 'mcp__plugin_context-mode_context-mode__ctx_batch', tool_input: { commands: ['git stash'] }, cwd: __dirname, session_id: 't' });
+  assert.equal(viaBatch?.hookSpecificOutput?.permissionDecision, 'deny');
+  assert.deepEqual(argsFor(cfg.find(c => c.script === 'hooks/merge-done-stop.js'), { work: 'W', team: 'T' }), ['W/T']);
   assert.equal(preToolUse(o, { tool_name: 'Bash', tool_input: { command: 'git status' }, cwd: __dirname, session_id: 't' })?.hookSpecificOutput?.permissionDecision, undefined);
   const card = { tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: '어느 쪽?', options: [{ label: 'A (추천)', description: 'x' }, { label: 'B', description: 'y' }] }] } };
   assert.equal(preToolUse(o, card)?.hookSpecificOutput?.permissionDecision, 'deny');
