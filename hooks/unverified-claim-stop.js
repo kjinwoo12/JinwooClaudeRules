@@ -40,6 +40,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check('내 추론(출처 없음): 실제 충돌 횟수는 확인 못 함. 주제 수는 근사치.'));
   assert.equal(check('「확인 안 한 것」 목록과 「안 봄」을 막는 검사를 넣었습니다.'), null);
   assert.equal(check('재병합으로 세어 보니 충돌은 3번이었습니다.'), null);
+  const ponytail = fs.readFileSync(require('path').join(__dirname, '..', 'plugins', 'ponytail', 'skills', 'ponytail', 'SKILL.md'), 'utf8');
+  assert.match(ponytail, /what you skipped or did not check/, 'ponytail 맺음 줄이 이 훅이 잡을 말을 적게 한다. 그 줄을 빼면 덜 한 일이 드러나지 않는다(user 12/19 「이걸 이용해서 덜 끝낸 일을 마져 하도록 시키는 원리인데」).');
   console.log('ok');
   process.exit(0);
 }
