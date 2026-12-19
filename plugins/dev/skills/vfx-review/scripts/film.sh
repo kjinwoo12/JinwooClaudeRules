@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: bash film.sh <scene path> <out dir> <frames> <go.cs>
-# Films an effect on a stepped clock: restarts play mode in the scene, steps 10 frames so scripts initialize, takes the follow camera pose (film_cams.cs),
+# Films an effect on a stepped clock, muted: restarts play mode in the scene, steps 10 frames so scripts initialize, takes the follow camera pose (film_cams.cs),
 # runs go.cs, which places the subject, starts the action, and sets EditorPrefs film.focus to "x,y,z" (where the follow target would be),
 # then writes <out dir>/FilmCamGame_NN.png and FilmCamClose_NN.png for <frames> frames (about 0.02 s each).
 # Frame 00 is the first frame after go.cs. Feed the out dir's parent to strips.py.
