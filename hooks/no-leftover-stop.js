@@ -12,7 +12,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { TRIED, lastAssistantText } = require('./lib/shared');
+const { TRIED, USER_BLOCK, userBlocked, userTurns, lastAssistantText } = require('./lib/shared');
 
 const LEFTOVER = /(남은 (일|것|작업|항목)|남아 있(어요|습니다|는)|못 했|하지 못했|손대지 않았|넣지 않았|반영하지 않았|확인해 주세요|(보내|말씀해|알려|요청해|입력해) ?주시면|다시 (요청|보내)해? ?주세요|확인이 필요|봐 주세요|원하시면|필요하면 .{0,20}(할게요|하겠습니다|하세요)|추후|나중에 .{0,10}(할|하겠|해야)|후속 (작업|과제)|(하|보|확인하|돌리|고치|옮기|넣|건드리|대조하|만들|렌더링하|렌더하|렌더링해 보|렌더해 보)지(는|도)? (않았|못했)|이 순서는 고치지|(did not|didn't) (re-?render|render|re-?view|re-?check|check|run|view|look|fix|add|do)|not done|left (it|this|that|these|them) (alone|as is))/i;
 const NONE_LEFT = /남은 (일|것|작업|항목)(은|이)? (없|모두 끝)/;
@@ -24,7 +24,6 @@ const JUDGMENT = /(흔합니다|흔해요|흔한 (방식|구성|편|일)|일반�
 const EVIDENCE = /(https?:\/\/|근거|출처|확인 못 함)/;
 const FILE_CLAIM = /(이미 [^\n]{0,20}(합니다|해요)|막습니다|막아 줍니다|검사합니다|강제합니다|보장합니다)/;
 const CODE_FILE = /`([\w./\\-]+\.(?:js|cs|py|sh|ps1|yml|asmdef))(?::\d+)?`/g;
-const USER_BLOCK = /(권한|승인이 필요|사용자 결정|결정 카드|로그인이 필요|비밀번호|접근(이)? (안 ?돼|불가|막혀|거부)|거부(됐|되었|당했)|denied|permission|\b40[13]\b|결제가 필요|사용자만)/i;
 const SAME_MAX = 2;
 const TURN_MAX = 4;
 
@@ -56,27 +55,10 @@ function signals(raw, inputs = '') {
   return found;
 }
 
-// A stop the user has to clear: the same line names the block and what was tried.
-function userBlocked(raw) {
-  return raw.split('\n').some(line => USER_BLOCK.test(line) && TRIED.test(line));
-}
-
 function reason(hit, same, turn) {
   return `끝나지 않은 일이 있다(「${hit.key}」). 보고로 끝내지 말고 지금 그 일을 이어서 한다: 확인 안 한 것은 실행하거나 원본을 열어 확인하고, 어렵다고 한 것은 다른 방법을 해 보고, 판단에는 이번 턴에 연 근거를 붙인다. `
     + `사용자만 풀 수 있는 막힘(권한, 로그인, 사용자 결정, 접근 거부)이면 같은 줄에 무엇이 막았는지와 해 본 것을 적고 멈춘다. 사용자 결정은 결정 카드로 묻는다. `
     + `(같은 일 ${same}/${SAME_MAX}, 이번 메시지 ${turn}/${TURN_MAX})`;
-}
-
-// Real user messages so far: the cap resets on each one.
-function userTurns(transcript) {
-  return transcript.split('\n').filter(line => {
-    try {
-      const e = JSON.parse(line);
-      if (e?.type !== 'user') return false;
-      const c = e.message?.content;
-      return typeof c === 'string' || (Array.isArray(c) && c.some(x => x?.type === 'text'));
-    } catch { return false; }
-  }).length;
 }
 
 function decide(text, inputs, state) {

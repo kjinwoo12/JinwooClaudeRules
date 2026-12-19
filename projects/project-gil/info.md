@@ -7,7 +7,7 @@
 - Board: the ProjectGil-RPG org project. Statuses: Backlog, Ready, In progress, In review, 총괄 확인 (sign-off), Done.
 - Milestones: M0 to M5.
 - Repo lint: `node .github/scripts/repo-lint.js` (also covers code comments: only CONTRIBUTING.md 「코드 주석」 exceptions; code structure: no Find, no visual types or fixed GetComponent inside the logic assembly Assets/Gil/Scripts/Logic); PR check 「저장소 규칙 검사」.
-- PR template: AI review section 「AI 리뷰」 (not-fixed list 「고치지 않은 것과 이유」). It has no open-design-values or work-left section: add 「기획서」 (spec link, dev:feature-flow), 「기획 확인 필요」 and 「남은 일」 headings to the PR body.
+- PR template: AI review section 「AI 리뷰」 (not-fixed list 「고치지 않은 것과 이유」). It has no open-design-values or work-left section: add 「기획서」 (spec link, dev:feature (feature-flow)), 「기획 확인 필요」 and 「남은 일」 headings to the PR body.
 - 총괄 확인 (sign-off): only an issue whose body or a teammate's comment asks for the 총괄's check, or a 게이트 issue; then `Refs #N`. Open design values go in the PR's 「기획 확인 필요」 and the PR still uses `Closes #N`; never send an issue there on your own judgment.
 - Merge policy (everyone on the team): no human code review per PR. Every PR self-merges once its AI review (pr-review) and required tests (unity-work) pass. Feature PRs reach develop with a merge commit. main holds only release points: release/* and hotfix/* squash-merge into main (one release = one commit); the main → develop sync PR uses a merge commit. Human review happens only per release, on the build (play and result), never on code; a rejected release does not reach main. Team-side steps: docs/REVIEW.md, docs/RELEASE.md.
 - LFS: images, models, audio, video, fonts, archives (the team repo's `.gitattributes` is the list).
@@ -29,5 +29,5 @@
 
 ## Sources
 - Meeting minutes: the latest file in the project files meeting/ folder; the user-edited Discord version wins.
-- Game spec (기획서): see the team repo's CLAUDE.md. Game planning and design content (specs, plans, art or task lists) goes to Google Docs in that Drive folder (system features: the thread, dev:feature-flow step 2), never into the repo (no repo doc, issue, or PR for it).
+- Game spec (기획서): see the team repo's CLAUDE.md. Game planning and design content (specs, plans, art or task lists) goes to Google Docs in that Drive folder (system features: the thread, dev:feature (feature-flow) step 2), never into the repo (no repo doc, issue, or PR for it).
 - Art and sound work needed: update the Google Sheet 「프로젝트길_필요한_아트_목록」 in that Drive folder. Tab 「목록」, one row per item: 분류, 대상, 만들 것, 지금, 관련 이슈, 우선순위, 담당, 상태 (없음, 임시, 완료); tab 「안내」 holds the art direction. Extend it, never a new sheet or doc.

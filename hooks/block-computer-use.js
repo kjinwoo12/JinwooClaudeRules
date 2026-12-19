@@ -1,7 +1,7 @@
 // PreToolUse hook (PC, mcp__computer-use__*): desktop apps go through agent-desktop headless; computer use only after the user allows it.
 function check(toolName) {
   if (/^mcp__computer-use__/.test(toolName ?? '')) {
-    return 'computer use 대신 mcp__agent-desktop__* 도구를 화면 없이 쓴다(user 12/3 「Computer Use 말고 agent-desktop 쓰라니까」, dev:desktop-apps). agent-desktop으로 안 되는 경우에만 허용한다.';
+    return 'computer use 대신 mcp__agent-desktop__* 도구를 화면 없이 쓴다(user 12/3 「Computer Use 말고 agent-desktop 쓰라니까」, dev:pc (desktop-apps)). agent-desktop으로 안 되는 경우에만 허용한다.';
   }
   return null;
 }

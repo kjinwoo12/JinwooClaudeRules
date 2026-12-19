@@ -1,12 +1,12 @@
-// PreToolUse hook (PC, mcp__ccd_turn__update_plan): once dev:feature-flow is read in the session,
+// PreToolUse hook (PC, mcp__ccd_turn__update_plan): once dev:feature (feature-flow) is read in the session,
 // a new task's list (scope first_task or new_task) must keep step 1 (인터뷰) instead of jumping to design or build
 // (user 11/29 「인터뷰는 어디갔냐」). Continuation lists are free: the interview may already be done, or the work is not a feature.
 const fs = require('fs');
 
 // True only when a tool call read the skill file (Read, or cat/Get-Content in a shell). The system prompt's link to it,
 // and edits whose text merely mentions the path, do not count.
-const SKILL = /feature-flow[\\/]+SKILL\.md/;
-const SHELL_READ = /(^|[\n;&|(]\s*)(cat|head|tail|sed|less|type|Get-Content|gc)\s[^|;&\n]*feature-flow[\\/]+SKILL\.md/;
+const SKILL = /skills[\\/]+feature[\\/]+SKILL\.md/;
+const SHELL_READ = /(^|[\n;&|(]\s*)(cat|head|tail|sed|less|type|Get-Content|gc)\s[^|;&\n]*skills[\\/]+feature[\\/]+SKILL\.md/;
 function readFeatureFlow(transcript) {
   return transcript.split('\n').some(line => {
     let entry;
@@ -27,14 +27,14 @@ function check(toolInput, transcript) {
 if (process.argv[2] === '--test') {
   const assert = require('assert');
   const toolUse = (name, input) => JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
-  const read = toolUse('Bash', { command: 'cat plugins/dev/skills/feature-flow/SKILL.md' });
-  const winRead = toolUse('Read', { file_path: 'F:\\rules\\plugins\\dev\\skills\\feature-flow\\SKILL.md' });
+  const read = toolUse('Bash', { command: 'cat plugins/dev/skills/feature/SKILL.md' });
+  const winRead = toolUse('Read', { file_path: 'F:\\rules\\plugins\\dev\\skills\\feature\\SKILL.md' });
   const linkOnly = [
-    JSON.stringify({ type: 'system', content: 'see [dev:feature-flow](../plugins/dev/skills/feature-flow/SKILL.md)' }),
-    JSON.stringify({ type: 'user', message: { content: [{ type: 'text', text: '../plugins/dev/skills/feature-flow/SKILL.md' }] } }),
+    JSON.stringify({ type: 'system', content: 'see [dev:feature (feature-flow)](../plugins/dev/skills/feature/SKILL.md)' }),
+    JSON.stringify({ type: 'user', message: { content: [{ type: 'text', text: '../plugins/dev/skills/feature/SKILL.md' }] } }),
     toolUse('Read', { file_path: 'hooks/check-git.js' }),
-    toolUse('Edit', { file_path: 'hooks/x.js', new_string: "cat plugins/dev/skills/feature-flow/SKILL.md" }),
-    toolUse('Bash', { command: "python - <<'EOF'\n  read = 'cat plugins/dev/skills/feature-flow/SKILL.md'\nEOF" }),
+    toolUse('Edit', { file_path: 'hooks/x.js', new_string: "cat plugins/dev/skills/feature/SKILL.md" }),
+    toolUse('Bash', { command: "python - <<'EOF'\n  read = 'cat plugins/dev/skills/feature/SKILL.md'\nEOF" }),
   ].join('\n');
   assert.ok(check({ items: [{ content: '설계 확정' }, { content: '구현' }], scope: 'first_task' }, read));
   assert.equal(check({ items: [{ content: 'hook 만들기' }], scope: 'continuation' }, read), null);
@@ -42,7 +42,7 @@ if (process.argv[2] === '--test') {
   assert.equal(check({ items: [{ content: '구현' }] }, 'no skill read'), null);
   assert.equal(check({ advance: true }, read), null);
   assert.ok(check({ items: [{ content: '구현' }], scope: 'new_task' }, winRead));
-  assert.ok(check({ items: [{ content: '구현' }] }, toolUse('Bash', { command: 'cd rules && cat plugins/dev/skills/feature-flow/SKILL.md' })));
+  assert.ok(check({ items: [{ content: '구현' }] }, toolUse('Bash', { command: 'cd rules && cat plugins/dev/skills/feature/SKILL.md' })));
   assert.equal(check({ items: [{ content: '회의록 정리' }], scope: 'first_task' }, linkOnly), null);
   console.log('ok');
   process.exit(0);

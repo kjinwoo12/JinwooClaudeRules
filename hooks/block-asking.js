@@ -3,7 +3,7 @@ const ASK = /(할까요|드릴까요|하실래요|원하시면|괜찮을까요|�
 const DECIDED = /(머지|고칠|수정할|버그)/;
 const DONE = /(완료|했습니다|고쳤습니다|끝났습니다|열었습니다|닫았습니다|옮겼습니다|확인했습니다)/;
 const DESIGN_CHOICE = /(기획|수치|범위)/;
-const { MIDDLE_DOT, MIDDLE_DOT_MSG, RECOMMENDED, RECOMMEND_MSG } = require('./lib/shared');
+const { MIDDLE_DOT, MIDDLE_DOT_MSG, RECOMMENDED, RECOMMEND_MSG, USER_ONLY, USER_ONLY_MSG } = require('./lib/shared');
 const ASK_FOR_LINE = /한\s?줄[^\n]{0,20}(적어|써|남겨|입력|보내)/;
 const PROGRESS = /(시작하겠습니다|시작합니다|진행하겠습니다|진행 중입니다|돌리는 중|기다리는 중|통과하면 머지|후 머지하겠습니다|정리하겠습니다|이어서 하겠습니다)/;
 const COMMIT_HASH = /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/;
@@ -32,8 +32,9 @@ process.stdin.on('end', () => {
   if (RECOMMENDED.test(raw) && (tool.endsWith('request_decision') || ASK.test(text))) {
     deny(RECOMMEND_MSG);
   }
+  if (tool.endsWith('request_decision') && !USER_ONLY.test(raw)) deny(USER_ONLY_MSG);
   if (ASK_FOR_LINE.test(text)) {
-    deny('사용자에게 스레드에 한 줄을 적어 달라고 하지 않는다: 워크트리가 막히면 메인 폴더에서 기본 브랜치 기준 새 브랜치로 계속하고, 다른 막힘은 general.md 「Blocked」 순서대로 다른 길을 먼저 시도한다.');
+    deny('사용자에게 스레드에 한 줄을 적어 달라고 하지 않는다: 워크트리가 막히면 메인 폴더에서 기본 브랜치 기준 새 브랜치로 계속하고, 다른 막힘은 general.md 「Blocked」(A) 순서대로 다른 길을 먼저 시도한다.');
   }
   if (tool.endsWith('post_message') && ASK.test(text)) {
     deny('글로 되묻지 않는다: 시킨 일은 바로 하고, 사용자 결정이 필요하면 request_decision 카드로 묻는다.');
