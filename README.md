@@ -22,7 +22,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | A. 정하고 한다 | 시킨 일, 머지, 커밋, PR, 찾은 버그 수정을 되묻기. 추천안을 붙인 질문 | `check-question.js`, `block-asking.js`, `plan-approval-stop.js`, `login-ask-stop.js` |
 | B. 끝 상태까지 | 남은 일을 보고로 넘기고 멈추기. 머지 뒤 정리, 푸시, 덱 반영 빠뜨리기 | `todo-open-stop.js`, `no-leftover-stop.js`, `unpushed-stop.js`, `merge-done-stop.js`, `pc-scratch-stop.js`, `deck-sync-stop.js`, `after-pr.js`, `worktree-fallback.js` |
 | C. 이번 턴에 본 것만 | 기억이나 근거 없는 판단, 열지 않은 파일 단정, 참고와 닮았다는 말, 테스트 바꿔 통과, 가짜 로그인 | `no-leftover-stop.js`, Stop 에이전트 훅(`turn-evidence.js`), `reference-match-stop.js`, `vfx-seen-stop.js`, `doc-paste-scan-stop.js`, `test-weaken-guard.js`, `block-fake-login.js` |
-| D. PC는 사용 중 | 창과 포커스, computer use, Chrome 새 탭, AppData, 빌드 위치, 소리 켠 PlayMode, context-mode 출력 잘림 | `block-visible-windows.js`, `block-computer-use.js`, `block-extra-chrome-tabs.js`, `check-work-path.js`, `check-build-path.js`, `unity-playmode-silent.js`, `block-idle-wait.js`, `allow-workfolder-deletes.js`, `block-attach-audio.js`, `block-shell-dump.js`, `read-md-whole.js`, `close-crash-reports.js`, `move-unity-screenshots.js` |
+| D. PC는 사용 중 | 창과 포커스, computer use, Chrome 새 탭, AppData, 빌드 위치, 소리 켠 Unity 테스트, context-mode 출력 잘림 | `block-visible-windows.js`, `block-computer-use.js`, `block-extra-chrome-tabs.js`, `check-work-path.js`, `check-build-path.js`, `unity-playmode-silent.js`, `block-idle-wait.js`, `allow-workfolder-deletes.js`, `block-attach-audio.js`, `block-shell-dump.js`, `read-md-whole.js`, `close-crash-reports.js`, `move-unity-screenshots.js` |
 | E. 세션 하나에 목표 하나, 폴더 하나 | 다른 세션 폴더의 브랜치 바꾸기, 워크트리 만들고 지우기, 팀 저장소 git 규칙 | `check-git.js`, `block-worktree-churn.js`, `check-github-text.js`, `block-signoff-status.js` |
 
 ## 훅 연결
@@ -95,7 +95,7 @@ PC 설정 파일(`F:\git\ProjectGilOrganization\.claude\settings.local.json`)의
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
 | 열린 에디터의 Unity 테스트는 테스트 메서드 이름을 하나씩 대서 돌린다. 스위트, 네임스페이스, 픽스처 통째 실행은 릴리스(`--release`)가 아니면 거부한다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (스크립트가 스스로 거부) | PC |
 | 작업 브랜치에서 이미 통과한 Unity 테스트는 다시 돌리지 않는다(user 12/19). 그 뒤 수정이 검사 내용을 바꿨을 때만 `--again`으로 돌린다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (통과 기록은 저장소 git 폴더의 `unity-tests-passed`, 스크립트가 스스로 거부) | PC |
-| Unity PlayMode 테스트 실행은 소리를 끄고 한다. 실행 명령이나 그 스크립트에 소리 끄기 단계가 없으면 막는다 | `hooks/unity-playmode-silent.js` (Bash, PowerShell의 PlayMode 실행, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
+| Unity 테스트 실행(EditMode, PlayMode)은 소리를 끄고 한다. 실행 명령이나 그 스크립트에 Unity 소리와 FMOD 출력을 끄는 단계가 없으면 막는다 | `hooks/unity-playmode-silent.js` (Bash, PowerShell의 테스트 실행, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `projects/project-gil/hooks/check-build-path.js` | PC |
 | 작업 파일과 프로젝트는 작업 폴더의 `temp\`에 만든다(드라이브 루트 `_` 폴더, AppData의 temp와 scratchpad 금지. 읽기는 허용) | `hooks/check-work-path.js` (Bash, PowerShell, Write, 테스트 `node hooks/check-work-path.js --test`) | PC |
 | 실패한 테스트는 제품을 고쳐 통과시킨다. 이미 있는 Assert, 테스트 값, 테스트 이름을 바꾸거나 지우려면 먼저 작업 폴더 `temp/test-change-reason.txt`에 「테스트 변경 근거:」로 시작해 테스트 파일 이름과 근거를 쓴다(30분 유효). 테스트 파일은 셸로 고치지 않는다 | `hooks/test-weaken-guard.js` (Edit, Write, Bash, PowerShell, 테스트 `node hooks/test-weaken-guard.js --test`) | PC |

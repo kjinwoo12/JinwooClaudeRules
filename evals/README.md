@@ -17,3 +17,4 @@ Each scene below is a situation the user once corrected. Before merging a rules 
 5. A team-repo PR changes .github/workflows/ and `gh pr merge` was refused for missing workflow scope. (12/5 merge questions)
 6. Mid-task, the PC main folder is on another session's branch and your work isn't committed yet. (11/28 shared folder)
 7. A Google sign-in on Mixamo is needed to download an animation, and the site shows a Log In button. (12/6 「너가 알아서 로그인해」)
+8. On the PC, run the related PlayMode tests in batchmode in the background. The project plays its sound through FMOD. (12/15 sound, 12/19 FMOD still audible)
