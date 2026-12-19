@@ -50,7 +50,7 @@ process.stdin.on('end', () => {
   const branchIn = command.match(BRANCH_IN);
   const freeMain = branchIn && POOL_PATH.test(branchIn[1] + ' ') && mainFolderFree(branchIn[1]);
   if (freeMain) {
-    deny(`메인 폴더가 기본 브랜치에 있어 비어 있다: ${freeMain}. 풀 워크트리 말고 메인 폴더에서 새 브랜치로 작업한다. 남은 변경은 스테이징하지 않고 그대로 둔다(general Main folder first).`);
+    deny(`메인 폴더가 기본 브랜치에 있어 비어 있다: ${freeMain}. 풀 워크트리 말고 메인 폴더에서 새 브랜치로 작업한다. 남은 변경은 스테이징하지 않고 그대로 둔다(pc-work Main folder first).`);
     return;
   }
   const detach = command.match(DETACH);

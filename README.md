@@ -14,12 +14,12 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 
 ## 규칙과 막는 검사
 
-사용자가 잘못을 지적하거나 같은 규칙이 또 어겨지면 줄을 늘리지 않고 이 표에 검사를 더합니다.
+사용자가 잘못을 지적하면 바로 고칩니다. 한 번 지적된 같은 잘못이 또 나올 때만 이 표에 검사를 더하고, 더하기 전에 겹치는 검사가 있으면 그것을 넓히거나 합칩니다. 쓸모없어진 줄과 검사는 지웁니다.
 
 | 규칙 | 검사 | 어디서 |
 |---|---|---|
 | context-mode `ctx_execute`·`ctx_batch`로 돌리는 명령도 Bash 검사를 모두 거친다 | `hooks/ctx-as-bash.js` (Bash 검사 hook을 감싸 실행, 테스트 `node hooks/ctx-as-bash.js --test`) | PC |
-| 문서와 코드 파일은 통째로 읽는다(context-mode가 4KB 넘는 출력을 자르지 않게 Read에 줄 범위를 붙인다. 이미지, PDF, 노트북은 그대로). `~/.claude` 밖 16KB 넘는 파일은 context-mode가 먼저 거부해 hook이 못 막으므로 `general.md` 「Files whole」대로 처음부터 범위를 붙여 읽는다 | `hooks/read-md-whole.js` (테스트 `node hooks/read-md-whole.js --test`) | PC |
+| 문서와 코드 파일은 통째로 읽는다(context-mode가 4KB 넘는 출력을 자르지 않게 Read에 줄 범위를 붙인다. 이미지, PDF, 노트북은 그대로). `~/.claude` 밖 16KB 넘는 파일은 context-mode가 먼저 거부해 hook이 못 막으므로 `dev:pc-work` 「Files whole」대로 처음부터 범위를 붙여 읽는다 | `hooks/read-md-whole.js` (테스트 `node hooks/read-md-whole.js --test`) | PC |
 | 4KB 넘게 나올 파일을 `cat`, `Get-Content`, `head`, `tail`, `sed -n`으로 출력하지 않고 범위 붙인 Read로 읽는다. 4KB 넘는 `git diff`, `log`, `show`는 `--stat`, 경로 하나, `ctx_execute`로 줄인다(셸 출력은 context-mode가 잘라 검색 안내만 남긴다) | `hooks/block-shell-dump.js` (Bash, PowerShell, 테스트 `node hooks/block-shell-dump.js --test`) | PC |
 | Google 문서·시트·슬라이드 읽기 결과는 context-mode가 자르지 않는다 | `hooks/ctx-mode-keep-docs.js` (SessionStart에 플러그인 matcher 수정, 테스트 `node hooks/ctx-mode-keep-docs.js --test`) | PC |
 | 보드 카드를 총괄 확인으로 옮기지 않는다 | `projects/project-gil/hooks/block-signoff-status.js` | PC |
@@ -57,7 +57,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 교육 자료 학습 문서에 취소선을 넣지 않는다(범위 `~`는 `\~`) | 교육 자료 저장소 `.githooks/pre-commit` → `.githooks/check-strikethrough.ps1` | 교육 자료 커밋 |
 | AI 리뷰 지적을 고치지 않고 PR을 열지 않는다(사용자 결정, 오탐만 예외) | `hooks/check-github-text.js` | 클라우드, PC |
 | 기능 PR은 승인받은 기획서 링크(작은 수정이면 그 사유) 없이 열지 않는다(9단계 순서) | `hooks/check-github-text.js` | 클라우드, PC |
-| 가운뎃점을 쓰지 않는다(답장, 커밋, GitHub 글) | `hooks/block-asking.js`, `hooks/check-git.js`, `hooks/check-github-text.js` | 클라우드, PC |
+| 가운뎃점을 쓰지 않는다(답장, 커밋, GitHub 글) | `hooks/lib/shared.js` 한 곳의 패턴과 문구를 `block-asking.js`, `check-question.js`, `check-git.js`, `check-github-text.js`가 씀 | 클라우드, PC |
 | 답장에 커밋 해시, 링크 없는 이슈 번호, 4줄 넘는 목록을 쓰지 않는다 | `hooks/block-asking.js` | 클라우드 |
 | PR을 만들면 담당자, 마일스톤, 라벨, pr-issue-sync, 머지하면 branch-cleanup, pr-issue-sync를 한다 | `hooks/after-pr.js` (PostToolUse) | 클라우드, PC |
 | 머지한 PR의 마무리(이슈 닫힘과 Done, Refs 코멘트, 워크트리 반납, 로컬과 fork 브랜치 삭제, 메인 폴더 갱신)를 끝내기 전에는 세션을 멈추지 않는다(최대 3번 막음) | `hooks/merge-done-stop.js` (Stop, 테스트 `node --test hooks/tests/merge-done-stop.test.js`) | PC |
@@ -75,12 +75,8 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 기능 작업의 할 일 목록은 1단계 인터뷰를 빼지 않는다(feature-flow를 읽은 세션) | `hooks/check-feature-flow-plan.js` (update_plan, 테스트 `node hooks/check-feature-flow-plan.js --test`) | PC |
 | 완료 기준이 승인된 뒤에는 구현 계획 승인을 묻지 않고 결과 확인까지 진행한다. 추천안을 붙인 질문으로 멈추지 않는다 | `hooks/plan-approval-stop.js` (Stop, 테스트 `node hooks/plan-approval-stop.js --test`) | PC |
 | 로그인이 필요한 사이트는 사용자에게 맡기지 않고 Chrome에서 Google 계정으로 직접 로그인한다 | `hooks/login-ask-stop.js` (Stop, 테스트 `node hooks/login-ask-stop.js --test`) | PC |
-| 어렵다, 안 된다고 끝내지 않고 방법을 찾아 해 본다. 막히면 해 본 방법과 결과를 적는다 | `hooks/hard-claim-stop.js` (Stop, 테스트 `node hooks/hard-claim-stop.js --test`) | PC |
-| 흔하다, 일반적이다, 양호하다 같은 판단에는 이번 턴에 연 자료를 근거로 붙인다. 근거가 없으면 「확인 못 함」과 찾아본 것을 적는다 | `hooks/unbacked-judgment-stop.js` (Stop, 테스트 `node hooks/unbacked-judgment-stop.js --test`) | PC |
-| 코드 파일이 무엇을 하거나 막는다고 말하기 전에 그 파일을 연다. 세션에서 열지 않은 파일이면 멈춘다 | `hooks/unbacked-judgment-stop.js` (Stop, 같은 테스트) | PC |
-| 기억에 기댄 내용이나 검증하지 않은 내용을 최종 답에 두지 않는다. 실행하거나 원본을 열어 검증한 뒤 보고하고, 확인할 수 없으면 「확인 못 함」과 해 본 것을 적는다. 「확인 안 한 것」 목록, 「안 봄」, 「안 돌림」 같은 짧은 말과 해 본 것 없는 「확인 못 함」도 막는다 | `hooks/unverified-claim-stop.js` (Stop, 테스트 `node hooks/unverified-claim-stop.js --test`) | PC |
 | 사실처럼 단정한 문장마다 이번 턴의 도구 호출이나 답에 적힌 구체적 출처가 있는지 대조한다. 없으면 검증하고 다시 보고한다 | Stop 에이전트 훅(`.claude/settings.local.json`의 `type: agent`)이 `hooks/turn-evidence.js`로 턴 기록을 읽어 판정 (테스트 `node hooks/turn-evidence.js --test`) | PC |
-| 최종 답에 남은 일, 확인 요청, 「원하시면」, 「추후」, 「보내 주시면」 같은 다음 메시지 요청을 남기지 않고 지금 끝까지 처리한다. 사용자만 정할 결정은 결정 카드로 묻는다 | `hooks/no-leftover-stop.js` (Stop과 SubagentStop, 서브에이전트 보고도 검사, 테스트 `node hooks/no-leftover-stop.js --test`) | PC |
+| 끝나지 않은 최종 답(남은 일, 「하지 못했」, 「확인 못 함」, 기억이나 검증 안 한 내용, 해 본 것 없이 어렵다고 하기, 근거 없는 흔하다/양호하다, 열지 않은 코드 파일에 대한 단정)은 멈추지 않고 그 일을 이어서 하게 되돌린다. 사용자만 풀 수 있는 막힘(권한, 로그인, 사용자 결정, 접근 거부)과 해 본 것을 같은 줄에 적었을 때만 멈춘다. 「원하시면」, 「보내 주시면」 같은 다음 메시지 요청은 늘 되돌린다. 같은 일은 2번, 사용자 메시지 하나에 4번까지 되돌리고 그 뒤에는 정직한 미완료 보고를 통과시킨다 | `hooks/no-leftover-stop.js` (Stop과 SubagentStop, 테스트 `node hooks/no-leftover-stop.js --test`; unverified-claim, hard-claim, unbacked-judgment를 합침, 세 파일은 PC 연결 줄을 지울 때까지 빈 파일) | PC |
 | 가짜 강사, 가짜 로그인, 가짜 서버 응답(fetch 바꿔치기, Response 만들기)으로 기능을 확인하지 않는다. 실제 서버와 데이터로 확인하고, 로그인 화면은 사용자가 직접 로그인한 상태에서 본다 | `hooks/block-fake-login.js` (브라우저 javascript_tool, browser_batch, 테스트 `node hooks/block-fake-login.js --test`) | PC |
 | 끝난 작업은 묻지 않고 커밋하고, 커밋하면 같은 턴에 바로 푸시한다. 커밋하지 않은 변경이나 원격에 없는 커밋이 남아 있으면 세션을 멈추지 않는다(한 번 막음) | `hooks/unpushed-stop.js` (Stop, 테스트 `node hooks/unpushed-stop.js --test`) | PC |
 | 교육 자료 저장소에서 「과목 문서 사진 찍기」는 장의 빈 그림 자리 `![설명]()`를 캡처로 채우라는 뜻이다. 문서 자체를 찍지 않는다 | `projects/sbs-education-docs/hooks/figure-ask-context.js` (UserPromptSubmit, 과목별 빈 그림 수를 붙임, 테스트 `node projects/sbs-education-docs/hooks/figure-ask-context.js --test`) | PC |

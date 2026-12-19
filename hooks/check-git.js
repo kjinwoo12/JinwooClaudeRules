@@ -1,4 +1,5 @@
 // PreToolUse hook (Bash, PowerShell, mcp__github__create_branch|merge_pull_request): no rebase, git clean, or stash; team branch names; no commit or upstream push on develop/main; no commit, push, or switch after another job changed this session's checked-out branch; merge method by base; no editor noise or middle dot in commits. argv[2]: team repo name.
+const { MIDDLE_DOT, MIDDLE_DOT_MSG } = require('./lib/shared');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -115,7 +116,7 @@ process.stdin.on('end', () => {
     if ((sub === 'commit' || (sub === 'push' && !/\sorigin\b/.test(rest))) && team && /^(develop|main)$/.test(current)) {
       deny(`팀 저장소 기본 브랜치(${current})에서 커밋하거나 upstream으로 push하지 않는다. 다른 스레드가 같은 폴더를 체크아웃했을 수 있다: git branch --show-current로 작업 브랜치로 돌아간 뒤 한다(포크 동기화는 git push origin develop).`);
     }
-    if (sub === 'commit' && rest.includes('·')) deny('가운뎃점(·)은 쓰지 않는다. 쉼표나 와/과로 쓴다.');
+    if (sub === 'commit' && MIDDLE_DOT.test(rest)) deny(MIDDLE_DOT_MSG);
     const unity = () => fs.existsSync(path.join(run('git', ['rev-parse', '--show-toplevel'], dir) || dir || '.','ProjectSettings', 'ProjectVersion.txt'));
     if (sub === 'commit' && /\bgit\b[^\n;|&]*\s(add|stage)\b/.test(command.slice(0, command.indexOf(rest))) && unity()) {
       deny('git add와 git commit을 한 명령으로 묶지 않는다. 노이즈 검사가 add한 뒤의 상태를 봐야 하니 따로 실행한다.');
