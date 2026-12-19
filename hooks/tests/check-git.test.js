@@ -75,6 +75,32 @@ test('git -C with a Git Bash drive path (/f/...) is checked and recorded like th
   assert.ok(!denied(dir, session, 'git commit -m x'));
 });
 
+test('cd before git is followed, and a subfolder shares its repo\'s record', () => {
+  const { dir, git } = repo();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'check-git-outside-'));
+  const session = `s-${Date.now()}-cd`;
+  const sub = path.join(dir, 'sub');
+  fs.mkdirSync(sub);
+  assert.ok(denied(outside, session, `cd "${dir}" && git commit -m x`));
+  assert.ok(!denied(dir, session, 'git checkout -q develop'));
+  assert.ok(!denied(outside, session, `cd "${dir}" && git checkout -b feature/1-mine`));
+  git('checkout', '-q', '-b', 'feature/1-mine');
+  assert.ok(!denied(dir, session, 'git commit -m x'));
+  assert.ok(!denied(dir, session, 'cd sub && git checkout -b feature/2-mine'));
+  git('checkout', '-q', '-b', 'feature/2-mine');
+  assert.ok(!denied(dir, session, 'git commit -m x'));
+  git('checkout', '-q', '-b', 'feature/3-other');
+  assert.ok(denied(outside, session, `cd "${dir}" && git commit -m x`));
+  assert.ok(denied(sub, session, 'git commit -m x'));
+});
+
+test('a cd that does not move the later git leaves the starting folder checked', () => {
+  const { dir } = repo();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'check-git-outside-'));
+  assert.ok(denied(dir, 'a', `(cd "${outside}" && ls); git commit -m x`));
+  assert.ok(denied(dir, 'a', 'cd missing-folder; git commit -m x'));
+});
+
 test('a switch chained before push in one command neither denies itself nor leaves a record when denied', () => {
   const { dir, git } = repo();
   const session = `s-${Date.now()}-chain`;

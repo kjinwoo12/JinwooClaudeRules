@@ -7,6 +7,8 @@ const path = require('path');
 const TEAM = (process.argv[2] ?? '').toLowerCase();
 const BRANCH_OK = /^(feature\/\d+-[a-z0-9]+(-[a-z0-9]+)*|release\/\S+|hotfix\/\S+|sync\/main-to-develop)$/;
 const GIT = /(?:^|[;&|(\n])\s*git(?:\s+-C\s+("[^"]*"|'[^']*'|\S+))?\s+(\S+)([^\n;|&]*)/g;
+// A cd right after `(` stays inside that subshell, so it is not followed.
+const CD = /(?:^|[;&|\n])\s*cd\s+("[^"]*"|'[^']*'|[^\s;&|]+)/g;
 const GH_MERGE = /(?:^|[;&|(\n])\s*gh\s+pr\s+merge\b([^\n;|&]*)/;
 const WINGET_GH = path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'GitHub CLI', 'bin', 'gh.exe');
 const GH = fs.existsSync(WINGET_GH) ? WINGET_GH : 'gh';
@@ -31,6 +33,12 @@ const SESSION_BRANCHES = path.join(os.tmpdir(), 'check-git-session-branches.json
 const readBranches = () => { try { return JSON.parse(fs.readFileSync(SESSION_BRANCHES, 'utf8')); } catch { return {}; } };
 
 const unquote = text => text.replace(/^["']|["']$/g, '');
+const resolveDir = (base, dir) => path.resolve(base ?? '.', unquote(dir).replace(/^\/([a-z])(?=\/|$)/i, '$1:'));
+// The folder the shell is in at `index` of the command; a cd to a folder that does not exist (or a variable) is ignored.
+function dirAt(command, index, cwd) {
+  return [...command.matchAll(CD)].filter(cd => cd.index < index)
+    .reduce((dir, cd) => { const next = resolveDir(dir, cd[1]); return fs.existsSync(next) ? next : dir; }, cwd);
+}
 const run = (cmd, args, cwd) => { try { return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 
 // `commit -a` commits tracked changes, so compare against HEAD instead of the index.
@@ -73,8 +81,9 @@ process.stdin.on('end', () => {
   // Records are checked against the state before this command and written only once every part of it passed.
   const branches = readBranches();
   const updates = {};
-  for (const [, dirArg, sub, rest] of command.matchAll(GIT)) {
-    const dir = dirArg ? path.resolve(cwd ?? '.', unquote(dirArg).replace(/^\/([a-z])(?=\/|$)/i, '$1:')) : cwd;
+  for (const { 1: dirArg, 2: sub, 3: rest, index } of command.matchAll(GIT)) {
+    const start = dirAt(command, index, cwd);
+    const dir = dirArg ? resolveDir(start, dirArg) : start;
     if (sub === 'rebase' || (sub === 'pull' && /--rebase\b|\s-r\b/.test(rest))) deny('rebase하지 않는다. 원격이 앞서면 pull(merge)한다.');
     if (sub === 'clean' && !/\s(-n|--dry-run)\b/.test(rest)) deny('git clean은 쓰지 않는다. 추적 안 되는 파일은 목록으로 보고하고, 노이즈는 그 경로만 지운다.');
     if (sub === 'stash' && !/^\s+(list|show)\b/.test(rest)) deny('stash하지 않는다. 노이즈는 git restore로 버리고, 남의 작업은 그대로 둔다(unity-editor-noise).');
@@ -88,7 +97,8 @@ process.stdin.on('end', () => {
     const words = rest.replace(/\s\d*[<>].*$/, '').trim().split(/\s+/).filter(Boolean).map(unquote);
     const operands = words.filter(word => !word.startsWith('-'));
     const target = created ? unquote(created[1]) : operands[0];
-    const key = `${session}|${path.resolve(dir ?? '.').toLowerCase()}`;
+    const root = (team && run('git', ['rev-parse', '--show-toplevel'], dir)) || dir || '.';
+    const key = `${session}|${path.resolve(root).toLowerCase()}`;
     // A record is written before the command runs. If the command never ran (another check denied it), the folder is still on the branch recorded as `from`.
     const record = branch => { updates[key] = branch; updates[`${key}|from`] = current; };
     const unrun = branches[`${key}|from`] === current;
