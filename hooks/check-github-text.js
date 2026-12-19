@@ -1,4 +1,5 @@
 // PreToolUse hook (GitHub write tools, Bash, PowerShell for gh pr/issue): no claude.ai link, no middle dot, and no tilde strikethrough in text teammates read; a feature PR links its spec.
+const { MIDDLE_DOT, MIDDLE_DOT_MSG } = require('./lib/shared');
 const fs = require('fs');
 
 const GH_TEXT = /(?:^|[;&|(\n])\s*gh\s+(pr|issue)\s+(create|edit|comment|review)\b/;
@@ -59,7 +60,7 @@ process.stdin.on('end', () => {
   }
   if (/claude\.ai\//i.test(all)) deny('팀이 보는 글에는 claude.ai 링크를 넣지 않는다(Requested by, project thread 줄 포함). 빼고 다시 보낸다.');
   // The team PR template's checklist lines carry middle dots; only Claude's own text is checked.
-  if (body.replace(/^\s*- \[[ x]\].*$/gm, '').includes('·')) deny('가운뎃점(·)은 쓰지 않는다. 쉼표나 와/과로 쓴다.');
+  if (MIDDLE_DOT.test(body.replace(/^\s*- \[[ x]\].*$/gm, ''))) deny(MIDDLE_DOT_MSG);
   const skipped = skippedFindings(body);
   if (skipped.length) deny(`리뷰 지적을 고치지 않고 넘기지 않는다(${skipped.length}건). 고친 뒤 「고친 것」에 적는다. 기획 값이나 보이는 모양이 바뀌는 지적만 결정 카드로 묻고 「사용자 결정:」으로, 틀린 지적은 「오탐:」과 근거로 적는다.`);
   if (prCreate && missingSpec(body)) deny('기능 PR 본문에 「## 기획서」 칸을 두고 승인받은 기획서 Google Docs 링크를 넣는다(dev:feature-flow 2단계). 기획서가 필요 없는 작은 수정이면 그 칸에 「작은 수정: <이유>」를, 스레드에서 승인받은 시스템 기능이면 「스레드 기획: <한 줄 요약>」을 적는다.');
