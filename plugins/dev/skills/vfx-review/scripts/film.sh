@@ -8,10 +8,14 @@ D=$(cd "$(dirname "$0")" && pwd); R="bash $D/run_cs.sh"; T="$(dirname "$2")/.fil
 out=$(cd "$(dirname "$2")" && pwd -W)/$(basename "$2"); rm -rf "$out"
 printf 'UnityEditor.EditorPrefs.SetString("film.scene", "%s");\nUnityEditor.EditorPrefs.SetString("film.dir", "%s");\nreturn "ok";\n' "$1" "$out" > $T/prefs.cs
 printf 'UnityEditor.EditorApplication.QueuePlayerLoopUpdate();\nUnityEditorInternal.InternalEditorUtility.RepaintAllViews();\nreturn "playing=" + UnityEngine.Application.isPlaying + " compiling=" + UnityEditor.EditorApplication.isCompiling;\n' > $T/nudge.cs
-$R $T/prefs.cs $D/film_play.cs
-for i in $(seq 1 20); do s=$($R $T/nudge.cs); [[ $s == *playing=False* ]] && break; sleep 1; done
+$R $T/prefs.cs
+if [[ $($R $T/nudge.cs) == *playing=True* ]]; then  # film_play.cs toggles: call it to stop only when already playing
+  $R $D/film_play.cs
+  for i in $(seq 1 20); do s=$($R $T/nudge.cs); [[ $s == *playing=False* ]] && break; sleep 1; done
+fi
 $R $D/film_play.cs
 for i in $(seq 1 40); do s=$($R $T/nudge.cs); [[ $s == *playing=True* ]] && break; sleep 1; done
+[[ $s == *playing=True* ]] || { echo "play mode did not start: $s" >&2; $R $D/film_unmute.cs; rm -rf $T; exit 1; }
 a=(); for i in $(seq 1 10); do a+=($D/film_step.cs); done; $R "${a[@]}" | tail -1
 $R $D/film_cams.cs "$4"
 a=(); for i in $(seq 1 $3); do a+=($D/film_frame.cs); done; $R "${a[@]}" | tail -1
