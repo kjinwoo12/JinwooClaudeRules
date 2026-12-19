@@ -75,6 +75,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 | 로그인이 필요한 사이트는 사용자에게 맡기지 않고 Chrome에서 Google 계정으로 직접 로그인한다 | `hooks/login-ask-stop.js` (Stop, 테스트 `node hooks/login-ask-stop.js --test`) | PC |
 | 어렵다, 안 된다고 끝내지 않고 방법을 찾아 해 본다. 막히면 해 본 방법과 결과를 적는다 | `hooks/hard-claim-stop.js` (Stop, 테스트 `node hooks/hard-claim-stop.js --test`) | PC |
 | 흔하다, 일반적이다, 양호하다 같은 판단에는 이번 턴에 연 자료를 근거로 붙인다. 근거가 없으면 「확인 못 함」과 찾아본 것을 적는다 | `hooks/unbacked-judgment-stop.js` (Stop, 테스트 `node hooks/unbacked-judgment-stop.js --test`) | PC |
+| 코드 파일이 무엇을 하거나 막는다고 말하기 전에 그 파일을 연다. 세션에서 열지 않은 파일이면 멈춘다 | `hooks/unbacked-judgment-stop.js` (Stop, 같은 테스트) | PC |
 | 기억에 기댄 내용이나 검증하지 않은 내용을 최종 답에 두지 않는다. 실행하거나 원본을 열어 검증한 뒤 보고하고, 확인할 수 없으면 「확인 못 함」과 해 본 것을 적는다 | `hooks/unverified-claim-stop.js` (Stop, 테스트 `node hooks/unverified-claim-stop.js --test`) | PC |
 | 사실처럼 단정한 문장마다 이번 턴의 도구 호출이나 답에 적힌 구체적 출처가 있는지 대조한다. 없으면 검증하고 다시 보고한다 | Stop 에이전트 훅(`.claude/settings.local.json`의 `type: agent`)이 `hooks/turn-evidence.js`로 턴 기록을 읽어 판정 (테스트 `node hooks/turn-evidence.js --test`) | PC |
 | 최종 답에 남은 일, 확인 요청, 「원하시면」, 「추후」, 「보내 주시면」 같은 다음 메시지 요청을 남기지 않고 지금 끝까지 처리한다. 사용자만 정할 결정은 결정 카드로 묻는다 | `hooks/no-leftover-stop.js` (Stop과 SubagentStop, 서브에이전트 보고도 검사, 테스트 `node hooks/no-leftover-stop.js --test`) | PC |
