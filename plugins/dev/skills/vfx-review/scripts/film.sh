@@ -4,7 +4,7 @@
 # runs go.cs, which places the subject, starts the action, and sets EditorPrefs film.focus to "x,y,z" (where the follow target would be),
 # then writes <out dir>/FilmCamGame_NN.png and FilmCamClose_NN.png for <frames> frames (about 0.02 s each).
 # Frame 00 is the first frame after go.cs. Feed the out dir's parent to strips.py.
-D=$(cd "$(dirname "$0")" && pwd); R="bash $D/run_cs.sh"; T=$(mktemp -d)
+D=$(cd "$(dirname "$0")" && pwd); R="bash $D/run_cs.sh"; T="$(dirname "$2")/.film-tmp-$$"; mkdir -p "$T"  # next to the output, never system temp (AppData; user 12/7)
 out=$(cd "$(dirname "$2")" && pwd -W)/$(basename "$2"); rm -rf "$out"
 printf 'UnityEditor.EditorPrefs.SetString("film.scene", "%s");\nUnityEditor.EditorPrefs.SetString("film.dir", "%s");\nreturn "ok";\n' "$1" "$out" > $T/prefs.cs
 printf 'UnityEditor.EditorApplication.QueuePlayerLoopUpdate();\nUnityEditorInternal.InternalEditorUtility.RepaintAllViews();\nreturn "playing=" + UnityEngine.Application.isPlaying + " compiling=" + UnityEditor.EditorApplication.isCompiling;\n' > $T/nudge.cs

@@ -1,6 +1,6 @@
 # JinwooClaudeRules
 
-Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 플러그인으로 설치하지 않고, `instructions/general.md`의 트리거 링크로 이 저장소의 파일을 바로 읽습니다.
+Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 플러그인으로 설치하지 않고, `instructions/general.md` 「Skills」의 링크로 이 저장소의 파일을 바로 읽습니다.
 
 - 범용(개발 방법): `instructions/general.md` 지침, `plugins/dev/skills/<스킬>/SKILL.md` 스킬.
 - 전용(프로젝트 정보): `projects/<프로젝트>/info.md`. 저장소, 조직, 보드, 경로, 링크, 마일스톤 같은 사실만 둡니다.
@@ -8,7 +8,7 @@ Claude 지침과 스킬을 git으로 관리하는 저장소입니다. 스킬은 
 - Claude Code hook: 범용은 `hooks/`, 프로젝트 전용은 `projects/<프로젝트>/hooks/`. 설정 파일에는 이벤트마다 `hooks/gate.js` 한 줄만 걸고, 어떤 검사가 어느 이벤트와 도구에 도는지는 `hooks/gates.json`이 정합니다(아래 「훅 연결」).
 - 루트 `CLAUDE.md`가 지침과 프로젝트 정보를 `@` import로 불러옵니다. 이 저장소를 Claude 프로젝트 레포에 넣으면 모든 스레드가 시작할 때 읽습니다.
 - main에 push하면 클라우드 스레드는 다음 시작부터, PC 세션은 시작할 때 로컬 클론을 pull해서 바로 씁니다. claude.ai 동기화는 거치지 않습니다.
-- 새 스킬은 `plugins/dev/skills/<스킬>/SKILL.md`에 만들고 `instructions/general.md` 트리거에 링크를 답니다.
+- 새 스킬은 `plugins/dev/skills/<스킬>/SKILL.md`에 만들고 `instructions/general.md` 「Skills」에 줄을 답니다. 가능하면 새 스킬보다 맞는 스킬의 절로 넣습니다.
 - 외부 스킬 사본은 `plugins/<원본 이름>/`에 원본 LICENSE와 함께 두고, 고친 점을 SKILL.md 첫머리에 적습니다(caveman, ponytail, kent-beck-style, claude-code-setup, ecc).
 - 기본으로 켜는 스킬은 caveman, ponytail, kent-beck-style, claude-code-setup입니다(`hooks/default-skills.js`가 세션 시작 때 알림). ecc 스킬 328개는 기본으로 꺼 두고, 다른 스킬이 다루지 않는 주제가 나오면 `plugins/ecc/INDEX.md`를 검색해 맞는 스킬 하나만 읽습니다.
 - `plugins/ecc`(스킬 328개)는 실제로 쓰는지 확인 못 했습니다. 커밋 이력에 ecc 스킬을 읽고 한 작업이 보이지 않아서, `node hooks/gate.js --report`처럼 읽은 기록을 모은 뒤 쓰지 않으면 지웁니다.
