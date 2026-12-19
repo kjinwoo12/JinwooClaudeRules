@@ -18,6 +18,7 @@ const NOISE = [
   { file: / SDF\.asset$/, status: 'M' },
   { file: /Build Profiles\// },
   { file: /ProjectSettings\/AudioManager\.asset$/, added: /m_DisableAudio: 1/ },
+  { file: /FMODStudioSettings\.asset$/, added: /OutputTypeName: NOSOUND/ },
   { file: /UniversalRP[^/]*\.asset$/, every: /m_Prefilter/ },
   { file: /UniversalRenderPipelineGlobalSettings\.asset$/, every: /\brid: -?\d+|type: \{class:|^\s*data:\s*$/ },
   { file: /ProjectSettings\/ProjectSettings\.asset$/, every: /[Ss]plash|[Ff]ullscreen|[Ww]indow|runInBackground|preloadedAssets|managedCodeVariant|^\s*- \{fileID/ },

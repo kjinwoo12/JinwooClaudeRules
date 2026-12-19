@@ -150,7 +150,7 @@
     "PreToolUse"
    ],
    "where": "pc",
-   "tool": "^(Bash|PowerShell)$"
+   "tool": "^(Bash|PowerShell|mcp__unityMCP__run_tests)$"
   },
   {
    "script": "hooks/block-idle-wait.js",
