@@ -15,7 +15,7 @@ Read the task and the code it touches. List every place your change must reach: 
 
 ## The smallest complete change
 
-What to leave out and how simple to keep it: [kent-beck-style](../../../kent-beck-style/skills/kent-beck-style/SKILL.md). Then take the first option that fully works:
+What to leave out and how simple to keep it: [kent-beck-style](../../../kent-beck-style/skills/kent-beck-style/SKILL.md). Name in one line what you left out; a vague request ("build me X") gets the smallest version that does the core job. Then take the first option that fully works:
 
 1. Already in this codebase (a helper, component, service, pattern)? Use it the way the surrounding code does.
 2. Standard library or a platform feature? Use it, unless the project has its own. A house component beats a native widget.
@@ -23,7 +23,8 @@ What to leave out and how simple to keep it: [kent-beck-style](../../../kent-bec
 4. Otherwise: write it.
 
 - Be lazy about the solution, never about the change itself: finish every part the task needs, including the callers, tests and fixtures your change breaks.
-- Keep values in the form the platform already gives you. Keep the structure the codebase already has: its layers, interfaces and conventions.
+- No wrapper or type conversion nobody asked for: keep values in the form the platform already gives you. Keep the structure the codebase already has: its layers, interfaces and conventions.
+- The shortest working diff wins, once you know everything it must touch. A one-liner that needs decoding is not short.
 - Bug fix: before you edit, grep every caller of the function you touch, then fix the root cause once in the shared code.
 - Code you move or merge keeps its error handling and validation.
 - Between options of equal size, take the one that is correct on edge cases.
