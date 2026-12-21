@@ -1,5 +1,6 @@
 // PreToolUse hook (PC, AskUserQuestion and wrap_up's ask): no question that already carries a recommended pick, no middle dots in the card, never ask about merging, branch cleanup, commit, push or a PR, and never ask the user to click something in an app window, and no separate spec-approval card once the interview is done.
-// A feature-flow step 1 interview card (AskUserQuestion with metadata.source "interview") may carry a recommended pick (user 12/7 「인터뷰할 때는 질문해도 돼」).
+// A feature-flow step 1 interview card (AskUserQuestion with metadata.source "interview") may carry a recommended pick (user 12/7 「인터뷰할 때는 질문해도 돼」),
+// but the interview tag never exempts a spec-approval or go-ahead card (user 12/22 「훅으로 막아라」: a 「기획 승인」 card tagged interview with 「이대로 만든다 (Recommended)」).
 const RECOMMENDED = /\(Recommended\)|추천/i; // cards: any 추천 counts
 const { MIDDLE_DOT, MIDDLE_DOT_MSG, RECOMMEND_MSG, USER_ONLY, USER_ONLY_MSG } = require('./lib/shared');
 const MERGE_ASK = /(?<!나)머지|병합|브랜치 정리|merge/i;
@@ -8,6 +9,8 @@ const COMMIT_ASK = /커밋|push|푸시|\bPR\b/i;
 const COMMIT_REASON = '커밋, push, PR은 묻지 않고 한다: 찾은 문제의 수정은 팀 저장소여도 바로 PR을 올려 머지까지 하고 결과에 한 줄로 적는다(user 12/18 「이건 굳이 안물어봐도 되는거잖아」, 「올려야되면 니가 알아서 올려」).';
 const SPEC_ASK = /기획.*(만들까요|승인|진행할까요)|이대로 만들/;
 const SPEC_REASON = '인터뷰를 마친 기능은 기획 승인 카드를 따로 띄우지 않고 끝까지 만든 뒤 결과 보고에 기획과 완료 기준을 적는다(user 12/18 「만들라니까 질문을 하고 있네」).';
+const GO_AHEAD = /승인|이대로|진행할까|만들까|approve|proceed|go.?ahead/i;
+const GO_AHEAD_REASON = `${RECOMMEND_MSG} 승인이나 진행 여부를 묻는 카드는 metadata.source가 interview여도 같다(user 12/22 「추천 띄울거면 그냥 쭉 그걸로 알아서 만들라는 지침 스킬 훅은 어디감」, 「훅으로 막아라」).`;
 const UI_ASK =/(Chrome|크롬|창|버튼|팝업|목록).*(허용해|눌러|클릭해|재개해) 주/i;
 const UI_REASON = '앱 창의 버튼(허용, 재개, 확인)은 사용자에게 눌러 달라고 묻지 않고 agent-desktop으로 직접 누른다(desktop_find로 버튼을 찾아 desktop_click). 비밀번호 입력만 예외다(user 12/14 「너가 좀 그런건 직접 조작해서 허용하면 안되냐」).';
 
@@ -16,10 +19,12 @@ function check(questions, interview = false) {
     if (MERGE_ASK.test(q.question ?? '')) return MERGE_REASON;
     if (COMMIT_ASK.test(q.question ?? '')) return COMMIT_REASON;
     if (UI_ASK.test(q.question ?? '')) return UI_REASON;
-    if (!interview && SPEC_ASK.test(q.question ?? '')) return SPEC_REASON;
+    if (SPEC_ASK.test(q.question ?? '')) return SPEC_REASON;
   }
   for (const q of questions ?? []) {
     const texts = [q.question, ...(q.options ?? []).flatMap(o => [o.label, o.description])];
+    const goAhead = [q.question, q.header, ...(q.options ?? []).map(o => o.label)].some(t => GO_AHEAD.test(t ?? ''));
+    if (goAhead && texts.some(t => RECOMMENDED.test(t ?? ''))) return GO_AHEAD_REASON;
     if (texts.some(t => MIDDLE_DOT.test(t ?? ''))) {
       return MIDDLE_DOT_MSG;
     }
@@ -63,6 +68,12 @@ if (process.argv[2] === '--test') {
   assert.ok(check([{ question: '위 공지 게시판 기획대로 만들까요?', options: [{ label: '이대로 만들기' }] }]));
   assert.ok(check(wrapUp({ ask: '기획 승인할까요?' })));
   assert.equal(check([{ question: '공지에 댓글도 넣을까요?' }], true), null);
+  const scene = [{ question: '데모 의뢰 흐름 그레이박스를 이 명세와 완료 기준대로 만들까요? (기획 승인)', header: '기획 승인', options: [{ label: '이대로 만든다 (Recommended)', description: '의뢰 25개를 만듭니다.' }, { label: '메인만 먼저', description: '메인 17개만 만듭니다.' }] }];
+  assert.ok(check(scene, true), 'an interview tag must not let a spec-approval card through');
+  assert.ok(check([{ question: '이 명세대로 갈까요?', header: '승인', options: [{ label: '그대로 (추천)' }, { label: '줄인다' }] }], true));
+  assert.ok(check([{ question: 'Proceed with this plan?', options: [{ label: 'Yes (Recommended)' }, { label: 'No' }] }], true));
+  assert.ok(check([{ question: '보스 패턴 연출도 만들까요?', options: [{ label: '만든다 (추천)' }, { label: '뺀다' }] }], true));
+  assert.equal(check([{ question: '착지 표시 색은 어떤 계열로 할까요?', options: [{ label: '하늘색 (추천)' }, { label: '빨강' }] }], true), null);
   assert.equal(check([{ question: '비밀번호가 필요해서: Chrome에서 fmod.com에 로그인해 주실 수 있나요?' }]), null);
   assert.ok(check([{ question: '어느 쪽으로 할까요?', options: [{ label: 'A' }, { label: 'B' }] }]));
   console.log('ok');
