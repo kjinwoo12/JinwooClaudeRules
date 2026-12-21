@@ -94,6 +94,7 @@ PC 설정 파일(`F:\git\ProjectGilOrganization\.claude\settings.local.json`)의
 | Unity MCP 스크린샷은 저장소에 두지 않고 `temp/screenshots/<저장소>`로 옮긴다 | `hooks/move-unity-screenshots.js` (PostToolUse) | PC |
 | 소리 파일은 다운로드 카드가 아니라 바로 들을 수 있게 보낸다 | `hooks/block-attach-audio.js` (SendUserFile) | PC |
 | 열린 에디터의 Unity 테스트는 테스트 메서드 이름을 하나씩 대서 돌린다. 스위트, 네임스페이스, 픽스처 통째 실행은 릴리스(`--release`)가 아니면 거부한다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (스크립트가 스스로 거부) | PC |
+| 닫힌 폴더의 Unity 실행은 `-Minutes`(기본 5분, 전체 분할 실행 121초가 근거)를 넘으면 유니티를 끄고 실패로 끝낸다. 시간 초과는 멈춘 원인을 고칠 일이지 상한을 늘릴 일이 아니다(user 12/22) | `plugins/dev/skills/unity-work/scripts/batch.ps1` (스크립트가 스스로 끈다) | PC |
 | 작업 브랜치에서 이미 통과한 Unity 테스트는 다시 돌리지 않는다(user 12/19). 그 뒤 수정이 검사 내용을 바꿨을 때만 `--again`으로 돌린다 | `plugins/dev/skills/unity-work/scripts/tests.sh` (통과 기록은 저장소 git 폴더의 `unity-tests-passed`, 스크립트가 스스로 거부) | PC |
 | Unity 테스트 실행(EditMode, PlayMode)은 소리를 끄고 한다. 닫힌 폴더는 `batch.ps1`, 열린 에디터는 `tests.sh`가 알아서 끄고 되돌린다. 실행 명령이나 그 스크립트에 Unity 소리와 FMOD 출력을 끄는 단계가 없으면 막는다 | `plugins/dev/skills/unity-work/scripts/batch.ps1`, `tests.sh`, `hooks/unity-playmode-silent.js` (Bash, PowerShell, Unity MCP run_tests, 테스트 `node hooks/unity-playmode-silent.js --test`) | PC |
 | 빌드와 배포 zip은 `F:\git\ProjectGilOrganization\Builds`에 둔다(`F:\Builds` 금지) | `projects/project-gil/hooks/check-build-path.js` | PC |
