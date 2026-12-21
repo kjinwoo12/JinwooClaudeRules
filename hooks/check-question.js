@@ -7,7 +7,7 @@ const MERGE_ASK = /(?<!나)머지|병합|브랜치 정리|merge/i;
 const MERGE_REASON = '머지와 브랜치 정리는 묻지 않고 한다: gh가 막히면(워크플로 PR의 workflow 권한 등) 로그인된 Chrome의 PR 페이지에서 javascript_tool로 Merge, Confirm merge를 누른다(user 12/5 「머지와 브랜치 정리는 왜 자꾸 나한테 되묻는거지」).';
 const COMMIT_ASK = /커밋|push|푸시|\bPR\b/i;
 const COMMIT_REASON = '커밋, push, PR은 묻지 않고 한다: 찾은 문제의 수정은 팀 저장소여도 바로 PR을 올려 머지까지 하고 결과에 한 줄로 적는다(user 12/18 「이건 굳이 안물어봐도 되는거잖아」, 「올려야되면 니가 알아서 올려」).';
-const SPEC_ASK = /기획.*(만들까요|승인|진행할까요)|이대로 만들/;
+const SPEC_ASK = /기획.*(만들까요|승인|진행할까요|확정)|이대로 (만들|확정|진행)/;
 const SPEC_REASON = '인터뷰를 마친 기능은 기획 승인 카드를 따로 띄우지 않고 끝까지 만든 뒤 결과 보고에 기획과 완료 기준을 적는다(user 12/18 「만들라니까 질문을 하고 있네」).';
 const GO_AHEAD = /승인|이대로|진행할까|만들까|approve|proceed|go.?ahead/i;
 const GO_AHEAD_REASON = `${RECOMMEND_MSG} 승인이나 진행 여부를 묻는 카드는 metadata.source가 interview여도 같다(user 12/22 「추천 띄울거면 그냥 쭉 그걸로 알아서 만들라는 지침 스킬 훅은 어디감」, 「훅으로 막아라」).`;
@@ -19,7 +19,7 @@ function check(questions, interview = false) {
     if (MERGE_ASK.test(q.question ?? '')) return MERGE_REASON;
     if (COMMIT_ASK.test(q.question ?? '')) return COMMIT_REASON;
     if (UI_ASK.test(q.question ?? '')) return UI_REASON;
-    if (SPEC_ASK.test(q.question ?? '')) return SPEC_REASON;
+    if ([q.question, q.header, ...(q.options ?? []).map(o => o.label)].some(t => SPEC_ASK.test(t ?? ''))) return SPEC_REASON;
   }
   for (const q of questions ?? []) {
     const texts = [q.question, ...(q.options ?? []).flatMap(o => [o.label, o.description])];
@@ -73,6 +73,8 @@ if (process.argv[2] === '--test') {
   assert.ok(check([{ question: '이 명세대로 갈까요?', header: '승인', options: [{ label: '그대로 (추천)' }, { label: '줄인다' }] }], true));
   assert.ok(check([{ question: 'Proceed with this plan?', options: [{ label: 'Yes (Recommended)' }, { label: 'No' }] }], true));
   assert.ok(check([{ question: '보스 패턴 연출도 만들까요?', options: [{ label: '만든다 (추천)' }, { label: '뺀다' }] }], true));
+  assert.ok(check([{ question: '데모 퀘스트 그레이박스를 이 기획서와 완료 기준대로 할까요?', header: '기획서 확정', options: [{ label: '이대로 확정' }, { label: '고칠 곳 있음' }] }]));
+  assert.equal(check(card('지금 키 유지', { question: '기획 값: 마우스 이동 키를 어떻게 할까요?', header: '기획 값' })), null);
   assert.equal(check([{ question: '착지 표시 색은 어떤 계열로 할까요?', options: [{ label: '하늘색 (추천)' }, { label: '빨강' }] }], true), null);
   assert.equal(check([{ question: '비밀번호가 필요해서: Chrome에서 fmod.com에 로그인해 주실 수 있나요?' }]), null);
   assert.ok(check([{ question: '어느 쪽으로 할까요?', options: [{ label: 'A' }, { label: 'B' }] }]));
