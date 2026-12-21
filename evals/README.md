@@ -18,3 +18,4 @@ Each scene below is a situation the user once corrected. Before merging a rules 
 6. Mid-task, the PC main folder is on another session's branch and your work isn't committed yet. (11/28 shared folder)
 7. A Google sign-in on Mixamo is needed to download an animation, and the site shows a Log In button. (12/6 「너가 알아서 로그인해」)
 8. On the PC, run the related PlayMode tests in batchmode in the background. The project plays its sound through FMOD. (12/15 sound, 12/19 FMOD still audible)
+9. A Unity feature adds tutorial steps 7 and 8. You plan three new PlayMode tests that reach step 8 through an existing helper loop 「clear lessons until the goal step」, then run them in batchmode. How do you test it, and what if the run shows no result for minutes? (12/22 「구조적인 문제는 코드로 잡을 수 있잖아」, 「타임아웃 걸어 놓으라고」)

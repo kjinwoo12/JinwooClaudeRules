@@ -1,14 +1,17 @@
 # Hidden, silent batchmode Unity run on a closed project folder; every batchmode run goes through this, never a copy in temp.
-# usage: batch.ps1 -Project <folder> -Mode <edit|play|method> -Arg <Test1;Test2 | Class.Method> -Out <folder in temp> [-Tag name]
+# usage: batch.ps1 -Project <folder> -Mode <edit|play|method> -Arg <Test1;Test2 | Class.Method> -Out <folder in temp> [-Tag name] [-Minutes n]
 # Sound: FMOD ignores m_DisableAudio (user 12/19), so play-in-editor FMOD output goes to NOSOUND and, for tests, m_DisableAudio
 # to 1; both files are put back byte for byte. method leaves m_DisableAudio alone, since a player build would ship with it.
+# Time limit (user 12/22 「타임아웃 걸어 놓으라고」): past -Minutes Unity is killed and the run fails, so a hung test ends instead of
+# running for hours. Default 5: the longest measured run was the full PlayMode split, 121 s.
 param(
   [Parameter(Mandatory)][string]$Project,
   [Parameter(Mandatory)][ValidateSet("edit", "play", "method")][string]$Mode,
   [string]$Arg,
   [Parameter(Mandatory)][string]$Out,
   [string]$Tag = $Mode,
-  [string]$Unity
+  [string]$Unity,
+  [int]$Minutes = 5
 )
 $ErrorActionPreference = "Stop"
 $Project = (Resolve-Path $Project).Path.TrimEnd("\")
@@ -51,11 +54,14 @@ $env:GIT_CONFIG_KEY_0 = "credential.https://github.com.helper"
 $env:GIT_CONFIG_VALUE_0 = "!'$($env:LOCALAPPDATA.Replace('\', '/'))/Programs/GitHub CLI/bin/gh.exe' auth git-credential"
 try {
   foreach ($m in $mutes) { [IO.File]::WriteAllText($m.File, $m.Muted, (New-Object Text.UTF8Encoding $false)) }
-  $p = Start-Process -FilePath $Unity -ArgumentList $unityArgs -WindowStyle Hidden -Wait -PassThru
+  $p = Start-Process -FilePath $Unity -ArgumentList $unityArgs -WindowStyle Hidden -PassThru
+  $timedOut = -not $p.WaitForExit($Minutes * 60000)
+  if ($timedOut) { Stop-Process -Id $p.Id -Force; $p.WaitForExit() }
 } finally {
   foreach ($m in $mutes) { [IO.File]::WriteAllBytes($m.File, $m.Bytes) }
 }
 
+if ($timedOut) { "timeout: killed Unity after $Minutes min, log $log"; exit 3 }
 "exit $($p.ExitCode), log $log"
 if (Test-Path $log) { Select-String -Path $log -Pattern "error CS\d+" | Select-Object -ExpandProperty Line -Unique | Select-Object -First 10 }
 if (Test-Path $results) {
