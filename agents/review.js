@@ -10,7 +10,7 @@ const clock = t => new Date(t).toTimeString().slice(0, 5);
 const count = list => Object.entries(list.reduce((n, k) => (n[k] = (n[k] || 0) + 1, n), {})).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${k} x${n}`).join(', ');
 
 const files = fs.readdirSync(root).flatMap(p => fs.readdirSync(path.join(root, p), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => path.join(root, p, e.name, 'subagents')))
-  .filter(fs.existsSync).flatMap(walk).filter(f => /agent-[^/\\]+\.jsonl$/.test(f) && now - fs.statSync(f).mtimeMs < most * minute);
+  .filter(fs.existsSync).flatMap(walk).filter(f => /agent-[^/\\]+\.jsonl$/.test(f) && now - fs.statSync(f).mtimeMs < 30 * minute);
 let shown = 0;
 for (const file of files) {
   const id = path.basename(file, '.jsonl').replace('agent-', ''), journal = path.join(path.dirname(file), 'journal.jsonl');
