@@ -1,6 +1,7 @@
 ﻿# 유니티를 창 없이 부린다: EditMode 테스트, PlayMode 테스트, 에디터 메서드 하나.
 #   powershell -File unity.ps1 -Project <프로젝트> -Mode edit   -Arg "이름공간.또는.클래스;또하나"
 #   powershell -File unity.ps1 -Project <프로젝트> -Mode method -Arg "이름공간.클래스.메서드" -Env "읽을_변수,또하나"
+# PlayMode는 테스트 클래스를 짚어야 돈다. 전체나 이름공간째로는 거절한다(scope.ps1, 종료 코드 5).
 # 한 명령에서 이어지는 일은 켜 둔 유니티 하나를 이어 쓰고, 그 명령이 끝나면 유니티도 스스로 꺼진다. 그러니 이어지는 일은 한 명령에 묶는다.
 # 켜기 전에 남은 메모리를 본다. 지난번에 이 프로젝트가 쓴 만큼 남아 있지 않으면 이 도구로 켠 다른 유니티가 꺼지기를 기다렸다가 켠다.
 # 기다릴 유니티도 없으면 켜지 않고 누가 메모리를 쓰는지 보여 준다(종료 코드 4). 그러니 여러 프로젝트를 한꺼번에 시켜도 된다.
@@ -16,6 +17,8 @@ param(
 $ErrorActionPreference = "Stop"
 $watch = [Diagnostics.Stopwatch]::StartNew()
 . "$PSScriptRoot\turn.ps1"
+. "$PSScriptRoot\scope.ps1"
+$refusal = Get-ScopeRefusal $Project $Mode $Arg; if ($refusal) { $refusal; exit 5 }
 $project = (Resolve-Path $Project).Path.TrimEnd("\")
 $out = "$project\Logs\Desk"
 New-Item -ItemType Directory -Force $out | Out-Null

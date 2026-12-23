@@ -1,0 +1,11 @@
+﻿# PlayMode 테스트는 고친 곳과 관련된 클래스만 돌린다. 이름공간이나 여러 클래스에 걸치는 낱말이면 거절하는 글을 돌려준다.
+# 여기서 exit 하면 이 파일만 끝나고 부른 쪽은 이어 돈다. 그래서 끝내는 것은 부른 쪽이 한다.
+function Get-ScopeRefusal([string]$Project, [string]$Mode, [string]$Arg) {
+  if ($Mode -ne "play") { return }
+  $classes = @(Get-ChildItem "$Project\Assets" -Recurse -Filter *.cs -File | Where-Object { Select-String -LiteralPath $_.FullName -Pattern '\[(UnityTest|Test|TestCase|TestCaseSource)\b' -Quiet } | ForEach-Object { $_.BaseName })
+  $wide = @($Arg -split "[;|]" | Where-Object { $piece = $_; -not ($classes | Where-Object { $piece -cmatch "(^|\W)$([regex]::Escape($_))(\W|$)" }) })
+  if ($wide) {
+    "거절: PlayMode 테스트는 고친 곳과 관련된 클래스만 돌립니다. 클래스 이름이 아닌 것: $($wide -join ', ')"
+    "이렇게 부르세요: -Mode play -Arg `"클래스;다른클래스.메서드`". 클래스를 전부 늘어놓아 이 막음을 돌아가지 마세요."
+  }
+}
