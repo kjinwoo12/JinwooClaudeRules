@@ -34,6 +34,9 @@ try {
   check('사용자의 말만 담는다', read('user.md').includes('점프를 고쳐') && !read('user.md').includes('알림'));
   check('돌린 것과 실패를 담는다', read('log.txt').includes('run-tests') && read('log.txt').includes('실패: 2 failed'));
   check('변경을 담는다', read('change.diff').includes('b.txt') && !read('change.diff').includes('a.txt'));
+  fs.writeFileSync(path.join(home, 'body.md'), '테스트를 돌렸습니다\n');
+  ask(create.replace('--body b', `--body-file "${path.join(home, 'body.md')}"`), talk);
+  check('본문 파일을 담는다', read('body.md').includes('테스트를 돌렸습니다'));
   check('점검 전에는 또 막는다', ask(create, talk).includes('"deny"'));
   fs.writeFileSync(path.join(dir, 'verdict.md'), '통과\n');
   check('점검이 있으면 지나간다', ask(create, talk) === '');

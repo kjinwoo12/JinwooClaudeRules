@@ -40,7 +40,7 @@ function story(transcript, until = Infinity) {
 const BRIEF = `당신은 이 작업을 하지 않은 점검자다. 이 폴더의 자료와 저장소를 직접 읽고, 사용자가 받아 보면 돌려보낼 문제만 찾는다. 저장소는 고치지 않는다.
 
 - user.md: 사용자가 한 말 전부. 이것이 통과 기준이다. 뒤의 말이 앞의 말을 바꾼다. 이 변경과 상관없는 다른 일의 말도 섞여 있다.
-- change.diff: 이번 변경.  command.txt: PR 제목과 본문이 든 명령.  log.txt: 실제로 돌린 도구와 결과.
+- change.diff: 이번 변경.  body.md: PR 제목과 본문(비어 있으면 본문은 command.txt 안에 있다).  command.txt: 막은 명령.  log.txt: 실제로 돌린 도구와 결과.
 
 볼 것
 1. 이 변경이 맡은 일 가운데 사용자가 말했는데 빠졌거나 다르게 된 것이 있는가. 사용자가 하지 말라고 한 것을 했는가.
@@ -52,10 +52,10 @@ const BRIEF = `당신은 이 작업을 하지 않은 점검자다. 이 폴더의
 다 보면 이 폴더에 verdict.md를 쓴다. 첫 줄은 "통과" 또는 "문제 N개, 근거를 못 찾은 말 N개". 그 아래에 문제마다 무엇이, 근거, 어떻게 고칠지를 적고, 근거를 못 찾은 말은 본문의 문장과 어디를 찾아봤는지를 적고, 있으면 끝에 "눈으로 볼 것"을 적는다. 답으로도 같은 내용을 돌려준다.
 `;
 
-function packet(dir, { command, diff, transcript, until }) {
+function packet(dir, { command, body, diff, transcript, until }) {
   const { words, log } = story(transcript, until);
   fs.mkdirSync(dir, { recursive: true });
-  for (const [name, text] of Object.entries({ 'brief.md': BRIEF, 'user.md': words, 'change.diff': diff, 'command.txt': command, 'log.txt': log, 'transcript.txt': transcript || '' })) fs.writeFileSync(path.join(dir, name), text);
+  for (const [name, text] of Object.entries({ 'brief.md': BRIEF, 'user.md': words, 'change.diff': diff, 'body.md': body || '', 'command.txt': command, 'log.txt': log, 'transcript.txt': transcript || '' })) fs.writeFileSync(path.join(dir, name), text);
 }
 
 const WHOLE = /^(develop$|release\/)/;
@@ -70,24 +70,25 @@ function change(raw, kind, cwd) {
   if (kind === 'merge') {
     const which = [call.match(/^pr\s+merge\s+["']?([^\s"'-][^\s"']*)/)?.[1], ...(repo ? ['-R', repo] : [])].filter(Boolean);
     if (gh('pr', 'view', ...which, '--json', 'headRefName', '-q', '.headRefName').match(WHOLE)) return { skip: true };
-    return { at, diff: gh('pr', 'diff', ...which) };
+    return { at, body: gh('pr', 'view', ...which, '--json', 'title,body', '-q', '"# " + .title + "\n\n" + .body'), diff: gh('pr', 'diff', ...which) };
   }
   const git = (...a) => run('git', a, at), head = flag('--head|-H'), name = head?.split(':').pop();
   if ((name || git('branch', '--show-current')).match(WHOLE)) return { skip: true };
   const remote = git('remote').split('\n').includes('upstream') ? 'upstream' : 'origin';
   const into = flag('--base|-B') || git('rev-parse', '--abbrev-ref', `${remote}/HEAD`).split('/').pop() || 'main';
   const tip = name && git('rev-parse', '--verify', '-q', `refs/heads/${name}`) ? name : 'HEAD', from = git('merge-base', `${remote}/${into}`, tip);
+  const file = call.match(/\s(?:--body-file|-F)[ =]("[^"]+"|'[^']+'|[^\s;&|]+)/)?.[1], full = file && path.resolve(at, win(file)), body = full && fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
   // 같은 명령에서 커밋까지 하면 아직 커밋되지 않은 것이 이번 변경이다
   const uncommitted = /\bgit\b[^\n;&|]*\scommit\b/.test(command);
   const here = from && git('diff', from, ...(uncommitted ? [] : [tip]));
   // 저장소 폴더 밖에서 부르면 올려 둔 브랜치끼리 견준다
-  return { at, diff: here || (repo && head && gh('api', '-H', 'Accept: application/vnd.github.diff', `repos/${repo}/compare/${into}...${head}`)) };
+  return { at, body, diff: here || (repo && head && gh('api', '-H', 'Accept: application/vnd.github.diff', `repos/${repo}/compare/${into}...${head}`)) };
 }
 
 function main(input) {
   const command = input.tool_input?.command || '', kind = wants(command);
   if (!kind) return;
-  const { at, diff, skip } = change(command, kind, input.cwd || process.cwd());
+  const { at, body, diff, skip } = change(command, kind, input.cwd || process.cwd());
   if (skip) return;
   if (!diff) return { systemMessage: 'PR 점검: 변경 내용을 읽지 못해 점검 없이 지나갔습니다.' };
   // GitHub과 로컬은 index 줄의 해시 길이가 다르고, 바이너리는 그 해시가 지문에 들어간다
@@ -95,7 +96,7 @@ function main(input) {
   // 줄 번호나 기본 브랜치를 합친 것만 달라졌으면 같은 변경이다
   const key = run('git', ['patch-id', '--stable'], at, same + '\n').split(' ')[0].slice(0, 12), dir = path.join(os.tmpdir(), 'claude-review', key);
   if (fs.existsSync(path.join(dir, 'verdict.md'))) return;
-  packet(dir, { command, diff, transcript: input.transcript_path });
+  packet(dir, { command, body, diff, transcript: input.transcript_path });
   return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason:
     `이 변경은 아직 점검받지 않았습니다. Agent 도구로 새 에이전트(general-purpose, fork 아님)를 띄워 "${dir.replace(/\\/g, '/')}/brief.md 를 읽고 그대로 한다. 저장소는 ${at.replace(/\\/g, '/')}" 라고만 맡기세요. 당신의 결론이나 설명을 붙이지 마세요. ` +
     '끝나면 verdict.md의 문제마다 원본을 직접 열어 맞는지 보고, 맞으면 고치고, 틀렸으면 그대로 두고 왜 틀렸는지 결과에 한 줄 적습니다. 근거를 못 찾은 말은 근거를 대거나, 지금 확인하거나, 본문에서 지웁니다. 그런 뒤 같은 명령을 다시 하세요. 고쳐서 변경이 달라지면 다시 점검합니다. verdict.md를 직접 쓰지 마세요.' } };
