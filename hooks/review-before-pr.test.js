@@ -45,7 +45,8 @@ try {
   git('config', 'core.abbrev', '20');
   check('바이너리가 있어도 해시 길이만 다르면 지나간다', ask(create, talk) === '');
   write('b.txt', '22\n');
-  check('같은 명령에서 커밋하는 것도 본다', ask(`cd "${repo}" && git commit -qam d && gh pr create --base main -t a -b b`, talk).includes('"deny"'));
+  check('커밋까지 섞은 명령은 커밋부터 하라고 한다', ask(`cd "${repo}" && git commit -qam d && gh pr create --base main -t a -b b`, talk).includes('커밋과 push를 먼저'));
+  check('본문에 적힌 git commit은 커밋이 아니다', !ask(create.replace('--body b', '--body "git commit 을 막는다"'), talk).includes('커밋과 push를 먼저'));
   git('commit', '-qam', 'd');
   check('고치면 다시 막는다', ask(create, talk).includes('"deny"'));
   check('다른 명령은 그냥 둔다', ask(`cd "${repo}" && git status`, talk) === '');

@@ -78,9 +78,7 @@ function change(raw, kind, cwd) {
   const into = flag('--base|-B') || git('rev-parse', '--abbrev-ref', `${remote}/HEAD`).split('/').pop() || 'main';
   const tip = name && git('rev-parse', '--verify', '-q', `refs/heads/${name}`) ? name : 'HEAD', from = git('merge-base', `${remote}/${into}`, tip);
   const file = call.match(/\s(?:--body-file|-F)[ =]("[^"]+"|'[^']+'|[^\s;&|]+)/)?.[1], full = file && path.resolve(at, win(file)), body = full && fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
-  // 같은 명령에서 커밋까지 하면 아직 커밋되지 않은 것이 이번 변경이다
-  const uncommitted = /\bgit\b[^\n;&|]*\scommit\b/.test(command);
-  const here = from && git('diff', from, ...(uncommitted ? [] : [tip]));
+  const here = from && git('diff', from, tip);
   // 저장소 폴더 밖에서 부르면 올려 둔 브랜치끼리 견준다
   return { at, body, diff: here || (repo && head && gh('api', '-H', 'Accept: application/vnd.github.diff', `repos/${repo}/compare/${into}...${head}`)) };
 }
@@ -88,6 +86,9 @@ function change(raw, kind, cwd) {
 function main(input) {
   const command = input.tool_input?.command || '', kind = wants(command);
   if (!kind) return;
+  const deny = permissionDecisionReason => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason } });
+  // 아직 없는 커밋은 읽을 수 없다
+  if (kind === 'create' && /\bgit\b[^\n;&|]*\scommit\b/.test(bare(command))) return deny('커밋과 PR을 한 명령에 섞으면 무엇이 올라가는지 점검할 수 없습니다. 커밋과 push를 먼저 하고, PR은 따로 만드세요.');
   const { at, body, diff, skip } = change(command, kind, input.cwd || process.cwd());
   if (skip) return;
   if (!diff) return { systemMessage: 'PR 점검: 변경 내용을 읽지 못해 점검 없이 지나갔습니다.' };
@@ -97,9 +98,8 @@ function main(input) {
   const key = run('git', ['patch-id', '--stable'], at, same + '\n').split(' ')[0].slice(0, 12), dir = path.join(os.tmpdir(), 'claude-review', key);
   if (fs.existsSync(path.join(dir, 'verdict.md'))) return;
   packet(dir, { command, body, diff, transcript: input.transcript_path });
-  return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason:
-    `이 변경은 아직 점검받지 않았습니다. Agent 도구로 새 에이전트(general-purpose, fork 아님)를 띄워 "${dir.replace(/\\/g, '/')}/brief.md 를 읽고 그대로 한다. 저장소는 ${at.replace(/\\/g, '/')}" 라고만 맡기세요. 당신의 결론이나 설명을 붙이지 마세요. ` +
-    '끝나면 verdict.md의 문제마다 원본을 직접 열어 맞는지 보고, 맞으면 고치고, 틀렸으면 그대로 두고 왜 틀렸는지 결과에 한 줄 적습니다. 근거를 못 찾은 말은 근거를 대거나, 지금 확인하거나, 본문에서 지웁니다. 그런 뒤 같은 명령을 다시 하세요. 고쳐서 변경이 달라지면 다시 점검합니다. verdict.md를 직접 쓰지 마세요.' } };
+  return deny(`이 변경은 아직 점검받지 않았습니다. Agent 도구로 새 에이전트(general-purpose, fork 아님)를 띄워 "${dir.replace(/\\/g, '/')}/brief.md 를 읽고 그대로 한다. 저장소는 ${at.replace(/\\/g, '/')}" 라고만 맡기세요. 당신의 결론이나 설명을 붙이지 마세요. ` +
+    '끝나면 verdict.md의 문제마다 원본을 직접 열어 맞는지 보고, 맞으면 고치고, 틀렸으면 그대로 두고 왜 틀렸는지 결과에 한 줄 적습니다. 근거를 못 찾은 말은 근거를 대거나, 지금 확인하거나, 본문에서 지웁니다. 그런 뒤 같은 명령을 다시 하세요. 고쳐서 변경이 달라지면 다시 점검합니다. verdict.md를 직접 쓰지 마세요.');
 }
 
 module.exports = { wants, packet, change, story, said, lines };
