@@ -1,5 +1,5 @@
 const { execFileSync } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
-const { GH } = require('./review-before-pr.js');
+const { wants } = require('./review-before-pr.js');
 let wrong = 0, all = 0;
 const check = (name, ok) => { all++; if (!ok) { wrong++; console.log(`WRONG ${name}`); } };
 
@@ -7,7 +7,8 @@ for (const [want, command] of [
   ['create', 'gh pr create --title a --body b'], ['create', 'git push -u origin x && gh pr create --fill'], ['create', '"/c/Users/a/GitHub CLI/gh.exe" pr create -t a'], ['create', '& "C:\\a\\GitHub CLI\\gh.exe" pr create -t a'],
   ['create', '$gh pr create -t a'], ['create', 'bash $G pr create -R o/r'], ['create', 'bash /f/temp/gh.sh pr create'], ['create', '"$GH" -R o/r pr create -t a'], ['merge', 'gh pr merge 12 --merge'], ['merge', 'gh --repo o/r pr merge 12'],
   [undefined, 'gh pr view 12'], [undefined, 'gh pr checks 12'], [undefined, 'git merge develop'], [undefined, 'gh pr create --help'], [undefined, 'gh issue create -t "pr create"'],
-]) check(command, command.match(GH)?.[1] === want);
+  [undefined, "cat > a.js <<'EOF'\ngh pr create -t a\nEOF"], [undefined, 'echo "gh pr create -t a"'], [undefined, "git commit -m 'gh pr merge 를 막는다'"], ['create', "cat > b.md <<'E'\n본문\nE\ngh pr create -F b.md"],
+]) check(command, wants(command) === want);
 
 // 진짜 저장소에서: 막는다 -> 점검이 있으면 지나간다 -> 고치면 다시 막는다 -> 기본 브랜치만 합치면 지나간다
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'review-test-')), repo = path.join(home, 'repo'), up = path.join(home, 'up.git');
@@ -18,7 +19,7 @@ const create = `cd "${repo}" && gh pr create --base main --title a --body b`;
 try {
   git('init', '-q', '--bare', '-b', 'main', up); git('init', '-q', '-b', 'main', repo);
   write('a.txt', '1\n'); git('add', '.'); git('commit', '-qm', 'a'); git('remote', 'add', 'origin', up); git('push', '-q', 'origin', 'main');
-  git('switch', '-qc', 'work'); write('b.txt', '2\n'); git('add', '.'); git('commit', '-qm', 'b');
+  git('switch', '-qc', 'work'); write('b.txt', '2\n'); fs.writeFileSync(path.join(repo, 'p.bin'), Buffer.from([0, 1, 2, 0, 255])); git('add', '.'); git('commit', '-qm', 'b');
   const talk = path.join(home, 't.jsonl');
   fs.writeFileSync(talk, [
     { type: 'user', timestamp: '2026-01-01T00:00:00Z', origin: { kind: 'human' }, message: { content: '점프를 고쳐' } },
@@ -38,6 +39,8 @@ try {
   check('점검이 있으면 지나간다', ask(create, talk) === '');
   git('switch', '-q', 'main'); write('c.txt', '3\n'); git('add', '.'); git('commit', '-qm', 'c'); git('push', '-q', 'origin', 'main'); git('switch', '-q', 'work'); git('merge', '-q', '--no-edit', 'main');
   check('기본 브랜치만 합치면 지나간다', ask(create, talk) === '');
+  git('config', 'core.abbrev', '20');
+  check('바이너리가 있어도 해시 길이만 다르면 지나간다', ask(create, talk) === '');
   write('b.txt', '22\n');
   check('같은 명령에서 커밋하는 것도 본다', ask(`cd "${repo}" && git commit -qam d && gh pr create --base main -t a -b b`, talk).includes('"deny"'));
   git('commit', '-qam', 'd');

@@ -20,6 +20,10 @@ try {
   check('문서와 잠깐 쓰는 파일은 테스트를 묻지 않는다', String(!ask([user('고쳐'), run('npm test'), edit('a.md'), edit('src/TmpShot.cs')], batch(WRAP)).includes('또 고친 것')), 'true');
   check('다시 돌려 된 실패는 뺀다', String(!ask([user('고쳐'), run('build', true), run('build')], batch(WRAP)).includes('실패한 뒤')), 'true');
   check('지난번 일의 실패는 뺀다', String(!ask([user('가'), run('build', true), user('나')], batch(WRAP)).includes('실패한 뒤')), 'true');
+  const now = tool('Bash', { command: 'c' }, true)[0], nowId = { ...fail('Exit code 1\nboom'), tool_use_id: now.message.content[0].id };
+  check('방금 난 실패도 센다', ask([user('가'), run('a', true), [now]], nowId), '실패가 2개');
+  check('말할 때마다 답하기 전에 볼 것을 놓는다', ask([], { hook_event_name: 'UserPromptSubmit', prompt: '이거 맞아?' }), '물은 것에 답하는가');
+  check('알림에는 조용하다', ask([], { hook_event_name: 'UserPromptSubmit', prompt: '<task-notification>' }));
   check('첫 실패에는 조용하다', ask([user('가'), run('a', true)], fail('Exit code 1\nboom')));
   check('풀리지 않은 실패가 쌓이면 원인을 묻는다', ask([user('가'), run('a', true), run('b', true)], fail('Exit code 1\nboom')), '원인을 먼저');
   check('찾는 말이 없었을 뿐인 것은 조용하다', ask([user('가'), run('a', true), run('b', true)], fail('Exit code 1')));

@@ -3,6 +3,9 @@
 // 점검 자료는 <임시 폴더>/claude-review/<변경>/ 에 생기고, 점검한 에이전트가 거기에 verdict.md를 쓰면 통과한다.
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const GH = /(?:^|[\s;&|(])["']?(?:[^\s;&|]*\bgh(?:\.(?:exe|sh))?|\$\{?\w+\}?)["'}]*(?:\s+-R\s+\S+|\s+--repo[ =]\S+)*\s+pr\s+(create|merge)\b(?![^\n;&|]*--help)/i;
+// 따옴표와 heredoc 안의 글은 명령이 아니다. 따옴표로 감싼 gh 경로는 남긴다.
+const bare = c => c.replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\s|$)/g, '$3').replace(/@(['"])\r?\n[\s\S]*?\n\1@/g, '').replace(/"(?:[^"\\]|\\[\s\S])*"|'[^']*'/g, q => /\bgh(\.exe|\.sh)?["']$|^["']\$\{?\w+\}?["']$/i.test(q) && !/\n/.test(q) ? q : "''");
+const wants = command => bare(command).match(GH)?.[1]?.toLowerCase();
 const run = (exe, args, cwd, input) => { const r = spawnSync(exe, args, { cwd, input, encoding: 'utf8', maxBuffer: 1 << 29 }); return r.status === 0 ? r.stdout.trim() : ''; };
 const win = p => p.replace(/^["']|["']$/g, '').replace(/^\/([a-z])\//i, '$1:/');
 const lines = file => fs.readFileSync(file, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
@@ -82,13 +85,15 @@ function change(raw, kind, cwd) {
 }
 
 function main(input) {
-  const command = input.tool_input?.command || '', kind = command.match(GH)?.[1]?.toLowerCase();
+  const command = input.tool_input?.command || '', kind = wants(command);
   if (!kind) return;
   const { at, diff, skip } = change(command, kind, input.cwd || process.cwd());
   if (skip) return;
   if (!diff) return { systemMessage: 'PR 점검: 변경 내용을 읽지 못해 점검 없이 지나갔습니다.' };
+  // GitHub과 로컬은 index 줄의 해시 길이가 다르고, 바이너리는 그 해시가 지문에 들어간다
+  const same = diff.replace(/^index ([0-9a-f]{7})[0-9a-f]*\.\.([0-9a-f]{7})[0-9a-f]*/gm, 'index $1..$2');
   // 줄 번호나 기본 브랜치를 합친 것만 달라졌으면 같은 변경이다
-  const key = run('git', ['patch-id', '--stable'], at, diff + '\n').split(' ')[0].slice(0, 12), dir = path.join(os.tmpdir(), 'claude-review', key);
+  const key = run('git', ['patch-id', '--stable'], at, same + '\n').split(' ')[0].slice(0, 12), dir = path.join(os.tmpdir(), 'claude-review', key);
   if (fs.existsSync(path.join(dir, 'verdict.md'))) return;
   packet(dir, { command, diff, transcript: input.transcript_path });
   return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason:
@@ -96,7 +101,7 @@ function main(input) {
     '끝나면 verdict.md의 문제마다 원본을 직접 열어 맞는지 보고, 맞으면 고치고, 틀렸으면 그대로 두고 왜 틀렸는지 결과에 한 줄 적습니다. 근거를 못 찾은 말은 근거를 대거나, 지금 확인하거나, 본문에서 지웁니다. 그런 뒤 같은 명령을 다시 하세요. 고쳐서 변경이 달라지면 다시 점검합니다. verdict.md를 직접 쓰지 마세요.' } };
 }
 
-module.exports = { GH, packet, change, story, said, lines };
+module.exports = { wants, packet, change, story, said, lines };
 if (require.main === module) {
   let raw = '';
   process.stdin.on('data', d => (raw += d)).on('end', () => {
