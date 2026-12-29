@@ -2,9 +2,9 @@
 // 시험: node hooks/review-before-pr.test.js. 쓰려면 settings의 PreToolUse에 Bash|PowerShell matcher로 이 파일을 건다.
 // 점검 자료는 <임시 폴더>/claude-review/<변경>/ 에 생기고, 점검한 에이전트가 거기에 verdict.md를 쓰면 통과한다.
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
-const GH = /(?:^|[\s;&|(])["']?(?:[^\s;&|]*\bgh(?:\.(?:exe|sh))?|\$\{?\w+\}?)["'}]*(?:\s+-R\s+\S+|\s+--repo[ =]\S+)*\s+pr\s+(create|merge)\b(?![^\n;&|]*--help)/i;
+const GH = /(?:^|[\s;&|(])["']?(?:[^\s;&|]*\bgh(?:\.(?:exe|sh))?|\$\{?\w+\}?)["'})]*(?:\s+-R\s+\S+|\s+--repo[ =]\S+)*\s+pr\s+(create|merge)\b(?![^\n;&|]*--help)/i;
 // 따옴표와 heredoc 안의 글은 명령이 아니다. 따옴표로 감싼 gh 경로는 남긴다.
-const bare = c => c.replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\s|$)/g, '$3').replace(/@(['"])\r?\n[\s\S]*?\n\1@/g, '').replace(/"(?:[^"\\]|\\[\s\S])*"|'[^']*'/g, q => /\bgh(\.exe|\.sh)?["']$|^["']\$\{?\w+\}?["']$/i.test(q) && !/\n/.test(q) ? q : "''");
+const bare = c => c.replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\s|$)/g, '$3').replace(/@(['"])\r?\n[\s\S]*?\n\1@/g, '').replace(/"(?:[^"\\]|\\[\s\S])*"|'[^']*'/g, q => /\bgh(\.exe|\.sh)?\)?["']$|^["']\$\{?\w+\}?["']$/i.test(q) && !/\n/.test(q) ? q : "''");
 const wants = command => bare(command).match(GH)?.[1]?.toLowerCase();
 const run = (exe, args, cwd, input) => { const r = spawnSync(exe, args, { cwd, input, encoding: 'utf8', maxBuffer: 1 << 29 }); return r.status === 0 ? r.stdout.trim() : ''; };
 const win = p => p.replace(/^["']|["']$/g, '').replace(/^\/([a-z])\//i, '$1:/');
