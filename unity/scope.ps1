@@ -1,6 +1,24 @@
 ﻿# PlayMode 테스트는 고친 곳과 관련된 클래스만 돌린다. 이름공간이나 여러 클래스에 걸치는 낱말이면 거절하는 글을 돌려준다.
 # 여기서 exit 하면 이 파일만 끝나고 부른 쪽은 이어 돈다. 그래서 끝내는 것은 부른 쪽이 한다.
+# 팀의 기본 브랜치와 견주어 바뀐 것이 문서뿐이면 EditMode도 PlayMode도 거절한다. 바뀐 것이 없거나 견줄 브랜치를 못 찾으면 막지 않는다.
+function Get-ChangedFiles([string]$Project) {
+  foreach ($remote in "upstream", "origin") {
+    $head = git -C $Project symbolic-ref -q "refs/remotes/$remote/HEAD"
+    if (-not $head) { continue }
+    $base = git -C $Project merge-base HEAD $head
+    if (-not $base) { return }
+    git -C $Project -c core.quotepath=off diff --name-only $base
+    git -C $Project -c core.quotepath=off ls-files --others --exclude-standard --full-name ":/"
+    return
+  }
+}
 function Get-ScopeRefusal([string]$Project, [string]$Mode, [string]$Arg) {
+  if ($Mode -eq "method") { return }
+  $changed = @(Get-ChangedFiles $Project)
+  if ($changed -and -not ($changed -notmatch '^docs/|\.md(\.meta)?$')) {
+    "거절: 문서만 바뀌었습니다. 테스트를 돌리지 않습니다. 바뀐 것: $($changed -join ', ')"
+    return
+  }
   if ($Mode -ne "play") { return }
   $classes = @(Get-ChildItem "$Project\Assets" -Recurse -Filter *.cs -File | Where-Object { Select-String -LiteralPath $_.FullName -Pattern '\[(UnityTest|Test|TestCase|TestCaseSource)\b' -Quiet } | ForEach-Object { $_.BaseName })
   $wide = @($Arg -split "[;|]" | Where-Object { $piece = $_; -not ($classes | Where-Object { $piece -cmatch "(^|\W)$([regex]::Escape($_))(\W|$)" }) })
