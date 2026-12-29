@@ -5,7 +5,7 @@ const check = (name, ok) => { all++; if (!ok) { wrong++; console.log(`WRONG ${na
 
 for (const [want, command] of [
   ['create', 'gh pr create --title a --body b'], ['create', 'git push -u origin x && gh pr create --fill'], ['create', '"/c/Users/a/GitHub CLI/gh.exe" pr create -t a'], ['create', '& "C:\\a\\GitHub CLI\\gh.exe" pr create -t a'],
-  ['create', '$gh pr create -t a'], ['create', 'bash $G pr create -R o/r'], ['create', 'bash /f/temp/gh.sh pr create'], ['create', '"$GH" -R o/r pr create -t a'], ['merge', 'gh pr merge 12 --merge'], ['merge', 'gh --repo o/r pr merge 12'],
+  ['create', '$gh pr create -t a'], ['create', 'bash $G pr create -R o/r'], ['create', 'bash /f/temp/gh.sh pr create'], ['create', '"$GH" -R o/r pr create -t a'], ['merge', 'gh pr merge 12 --merge'], ['merge', 'cd /f/a; "$(ls /c/Users/a/Programs/GitHub*CLI/bin/gh.exe)" pr merge 12 -R o/r --merge'], ['create', '$(which gh) pr create -t a'], ['merge', 'gh --repo o/r pr merge 12'],
   [undefined, 'gh pr view 12'], [undefined, 'gh pr checks 12'], [undefined, 'git merge develop'], [undefined, 'gh pr create --help'], [undefined, 'gh issue create -t "pr create"'],
   [undefined, "cat > a.js <<'EOF'\ngh pr create -t a\nEOF"], [undefined, 'echo "gh pr create -t a"'], [undefined, "git commit -m 'gh pr merge 를 막는다'"], ['create', "cat > b.md <<'E'\n본문\nE\ngh pr create -F b.md"],
 ]) check(command, wants(command) === want);
