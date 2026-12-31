@@ -102,7 +102,7 @@ function Open-Unity {
 function Start-Unity {
   if (Test-Path "$desk\state.json") { Remove-Item "$desk\state.json" -Confirm:$false }
   [IO.File]::WriteAllText("$desk\shape.txt", $shape)
-  $env:GIL_EDITOR_DESK = $desk
+  $env:TMP_EDITOR_DESK = $desk
   $exe = @($env:UNITY_EDITORS, "F:\Unity", "$env:ProgramFiles\Unity\Hub\Editor") | Where-Object { $_ } | ForEach-Object { "$_\$version\Editor\Unity.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
   if (-not $exe) { throw "Unity $version not found; set UNITY_EDITORS to the folder that holds the versions" }
   $new = Start-Process -FilePath $exe -ArgumentList @("-batchmode", "-projectPath", "`"$project`"", "-logFile", "`"$editorLog`"") -WindowStyle Hidden -PassThru

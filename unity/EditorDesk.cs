@@ -19,7 +19,7 @@ namespace TmpEditorDesk
         [Serializable] private sealed class Job { public string id, mode, arg, results; public int ownerPid, workPid; public string[] env; }
         [Serializable] private sealed class State { public int pid; public string phase, id; public int ownerPid; }
 
-        private static readonly string Desk = Environment.GetEnvironmentVariable("GIL_EDITOR_DESK");
+        private static readonly string Desk = Environment.GetEnvironmentVariable("TMP_EDITOR_DESK");
         private static TestRunnerApi api;
         private static double next;
         private static string Phase { get => SessionState.GetString("desk.phase", "idle"); set => SessionState.SetString("desk.phase", value); }
