@@ -14,7 +14,7 @@ function Get-ChangedFiles([string]$Project) {
     $edited = @(git -C $Project -c core.quotepath=on diff --name-only --no-renames --diff-filter=M HEAD) -replace '"', ''
     $other = @(git -C $Project -c core.quotepath=on diff --name-only --no-renames --diff-filter=m HEAD) -replace '"', ''
     $new = @(git -C $Project -c core.quotepath=on ls-files --others --exclude-standard --full-name ":/") -replace '"', ''
-    return @($committed) + @($edited -notmatch $byEditor) + @($other) + @($new) | Where-Object { $_ } | Select-Object -Unique
+    return @($committed) + @($edited -notmatch $byEditor) + @($other) + @($new) | Where-Object { $_ } | Sort-Object -Unique
   }
 }
 function Get-ScopeRefusal([string]$Project, [string]$Mode, [string]$Arg) {

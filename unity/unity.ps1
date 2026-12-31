@@ -88,7 +88,9 @@ if ($common) {
   foreach ($line in "${prefix}Assets/TmpEditorDesk/", "${prefix}Assets/TmpEditorDesk.meta") { if ($have -notcontains $line) { [IO.File]::AppendAllText($exclude, "`n$line`n") } }
 }
 New-Item -ItemType Directory -Force $dropped | Out-Null
-foreach ($f in "EditorDesk.cs", "Gil.TmpEditorDesk.asmdef") { if ((Get-Content "$dropped\$f" -Raw -ErrorAction SilentlyContinue) -ne (Get-Content "$PSScriptRoot\$f" -Raw)) { Copy-Item "$PSScriptRoot\$f" "$dropped\$f" -Force } }
+# 한 폴더에 asmdef가 둘이면 컴파일되지 않으므로 다른 이름으로 남은 것을 치운다.
+Get-ChildItem $dropped -Filter "*.asmdef*" | Where-Object { $_.Name -notlike "TmpEditorDesk.asmdef*" } | Remove-Item -Confirm:$false
+foreach ($f in "EditorDesk.cs", "TmpEditorDesk.asmdef") { if ((Get-Content "$dropped\$f" -Raw -ErrorAction SilentlyContinue) -ne (Get-Content "$PSScriptRoot\$f" -Raw)) { Copy-Item "$PSScriptRoot\$f" "$dropped\$f" -Force } }
 [IO.File]::WriteAllText("$desk\job.part", $job, (New-Object Text.UTF8Encoding $false))
 if (Test-Path "$desk\job.json") { Remove-Item "$desk\job.json" -Confirm:$false }
 [IO.File]::Move("$desk\job.part", "$desk\job.json")

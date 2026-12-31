@@ -10,7 +10,7 @@ using UnityEngine;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 
-namespace Gil.TmpEditorDesk
+namespace TmpEditorDesk
 {
     /// <summary>An editor that takes one job after another (method, EditMode, PlayMode) from a folder, and closes itself as soon as the command that gives it work has ended. Only awake when started by unity.ps1.</summary>
     [InitializeOnLoad]
