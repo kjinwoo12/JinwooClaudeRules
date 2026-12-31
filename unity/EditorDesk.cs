@@ -10,7 +10,7 @@ using UnityEngine;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 
-namespace Gil.TmpEditorDesk
+namespace TmpEditorDesk
 {
     /// <summary>An editor that takes one job after another (method, EditMode, PlayMode) from a folder, and closes itself as soon as the command that gives it work has ended. Only awake when started by unity.ps1.</summary>
     [InitializeOnLoad]
@@ -19,7 +19,7 @@ namespace Gil.TmpEditorDesk
         [Serializable] private sealed class Job { public string id, mode, arg, results; public int ownerPid, workPid; public string[] env; }
         [Serializable] private sealed class State { public int pid; public string phase, id; public int ownerPid; }
 
-        private static readonly string Desk = Environment.GetEnvironmentVariable("GIL_EDITOR_DESK");
+        private static readonly string Desk = Environment.GetEnvironmentVariable("TMP_EDITOR_DESK");
         private static TestRunnerApi api;
         private static double next;
         private static string Phase { get => SessionState.GetString("desk.phase", "idle"); set => SessionState.SetString("desk.phase", value); }

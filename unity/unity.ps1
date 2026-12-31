@@ -88,7 +88,9 @@ if ($common) {
   foreach ($line in "${prefix}Assets/TmpEditorDesk/", "${prefix}Assets/TmpEditorDesk.meta") { if ($have -notcontains $line) { [IO.File]::AppendAllText($exclude, "`n$line`n") } }
 }
 New-Item -ItemType Directory -Force $dropped | Out-Null
-foreach ($f in "EditorDesk.cs", "Gil.TmpEditorDesk.asmdef") { if ((Get-Content "$dropped\$f" -Raw -ErrorAction SilentlyContinue) -ne (Get-Content "$PSScriptRoot\$f" -Raw)) { Copy-Item "$PSScriptRoot\$f" "$dropped\$f" -Force } }
+# 한 폴더에 asmdef가 둘이면 컴파일되지 않으므로 다른 이름으로 남은 것을 치운다.
+Get-ChildItem $dropped -Filter "*.asmdef*" | Where-Object { $_.Name -notlike "TmpEditorDesk.asmdef*" } | Remove-Item -Confirm:$false
+foreach ($f in "EditorDesk.cs", "TmpEditorDesk.asmdef") { if ((Get-Content "$dropped\$f" -Raw -ErrorAction SilentlyContinue) -ne (Get-Content "$PSScriptRoot\$f" -Raw)) { Copy-Item "$PSScriptRoot\$f" "$dropped\$f" -Force } }
 [IO.File]::WriteAllText("$desk\job.part", $job, (New-Object Text.UTF8Encoding $false))
 if (Test-Path "$desk\job.json") { Remove-Item "$desk\job.json" -Confirm:$false }
 [IO.File]::Move("$desk\job.part", "$desk\job.json")
@@ -100,7 +102,7 @@ function Open-Unity {
 function Start-Unity {
   if (Test-Path "$desk\state.json") { Remove-Item "$desk\state.json" -Confirm:$false }
   [IO.File]::WriteAllText("$desk\shape.txt", $shape)
-  $env:GIL_EDITOR_DESK = $desk
+  $env:TMP_EDITOR_DESK = $desk
   $exe = @($env:UNITY_EDITORS, "F:\Unity", "$env:ProgramFiles\Unity\Hub\Editor") | Where-Object { $_ } | ForEach-Object { "$_\$version\Editor\Unity.exe" } | Where-Object { Test-Path $_ } | Select-Object -First 1
   if (-not $exe) { throw "Unity $version not found; set UNITY_EDITORS to the folder that holds the versions" }
   $new = Start-Process -FilePath $exe -ArgumentList @("-batchmode", "-projectPath", "`"$project`"", "-logFile", "`"$editorLog`"") -WindowStyle Hidden -PassThru
