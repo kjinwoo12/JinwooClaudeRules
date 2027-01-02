@@ -11,6 +11,7 @@ const cases = [
   ['deny', wrap, { recap: '확인함', ask: '1번과 2번 중 무엇을 원하시나요?', blocked: true }], ['deny', wrap, { recap: '1번을 권합니다.', ask: '이대로 진행해도 괜찮으세요?', blocked: true }],
   ['deny', wrap, { recap: '확인함', ask: '선택해 주세요', blocked: true }], ['deny', wrap, { recap: '확인함', steps: [{ text: '어느 쪽으로 할까요?' }], blocked: true }],
   ['deny', wrap, { recap: '로그인 화면을 만들었습니다.', ask: '1번과 2번 중 어느 쪽으로 할까요?', blocked: true }], ['ok', wrap, { recap: '훅이 답을 기다리지 않게 고쳤습니다.' }],
+  ['ok', wrap, { recap: '푸시가 막혔습니다.', ask: '2번 창에 비밀번호를 입력해 주시겠어요?', blocked: true }], ['ok', wrap, { recap: '로그인 창이 떠 있습니다.', ask: '회사 계정을 선택해 주세요', blocked: true }],
   ['ok', 'AskUserQuestion', { questions: [{ question: 'GitHub에 로그인하셨나요?', options: [{ label: '했어요' }, { label: '아직' }] }] }],
   ['deny', wrap, { recap: '1번을 권합니다. 어느 쪽으로 할까요?' }], ['deny', wrap, { recap: '답을 기다립니다.' }],
   ['deny', 'AskUserQuestion', { questions: [{ question: '1번처럼 바꿀까요, 2번처럼 없앨까요?', options: [] }] }], ['deny', 'AskUserQuestion', { questions: [{ question: '방법', options: [{ label: '1번', description: '가장 안전해서 권합니다' }] }] }],
