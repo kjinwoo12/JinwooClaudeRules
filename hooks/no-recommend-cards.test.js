@@ -5,6 +5,7 @@ const cases = [
   ['deny', wrap, { recap: '끝', ask: '어떻게 할까요?', actions: [{ label: '고쳐 줘' }] }], ['deny', wrap, { recap: '끝', actions: [{ action: 'archive' }] }],
   ['deny', wrap, { recap: '끝', ask: '이어서 할까요?', steps: [{ text: '다음' }] }], ['deny', wrap, { recap: '끝', ask: '할까요?', blocked: false }],
   ['ok', wrap, { recap: '끝' }], ['ok', wrap, { recap: '끝', actions: [] }], ['ok', wrap, { recap: '막힘', ask: '로그인하셨나요?', actions: [{ label: '했어요' }], blocked: true }],
+  ['deny', wrap, { recap: '아직 지우지 않았습니다. 어떻게 뺄지 답을 기다립니다.', blocked: true }], ['deny', wrap, { recap: '확인함', ask: '어느 쪽으로 할까요?', blocked: true }],
   ['deny', start, { initiation: 'own_initiative', title: 'a', prompt: 'b' }], ['ok', start, { initiation: 'user_asked', title: 'a', prompt: 'b' }], ['ok', start, { initiation: 'offer', title: 'a' }], ['ok', start, { proposal_id: 'x' }],
   ['deny', 'AskUserQuestion', ask(['A (Recommended)', 'B'])], ['deny', 'AskUserQuestion', ask(['A (추천)', 'B'])], ['ok', 'AskUserQuestion', ask(['A', 'B'])],
   ['deny', 'SuggestSkills', { keywords: ['a'], trigger: 'proactive' }], ['ok', 'SuggestSkills', { keywords: ['a'], trigger: 'user_asked' }],
